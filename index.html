@@ -1,0 +1,4665 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#061218" />
+  <title>OrthoLite® Stockcount QR — Kiểm Đếm Tồn Kho &amp; Chuyền Sản Xuất</title>
+  <style>
+:root {
+  --bg: #050d18;
+  --surface: #0c1728;
+  --surface-2: #13223a;
+  --border: #1e3352;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --ortho-green: #00b16a;
+  --ortho-green-bright: #10b981;
+  --cyan: #38bdf8;
+  --blue: #2563eb;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --radius: 14px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(circle at top left, rgba(0, 177, 106, 0.14), transparent 36%), var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: 108px;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+.mono { font-family: var(--mono); }
+.login-gate[hidden], .app-header[hidden], .container[hidden] { display: none !important; }
+
+.login-gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.login-card {
+  width: min(410px, 100%);
+  background: var(--surface);
+  border: 1.5px solid rgba(0, 177, 106, 0.55);
+  border-radius: 18px;
+  padding: 22px 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(0, 177, 106, 0.14);
+}
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.login-title {
+  margin: 0 0 6px 0;
+  font-size: 17px;
+  font-weight: 900;
+  color: #ffffff;
+}
+.login-sub {
+  margin: 0 0 16px 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  font-weight: 600;
+}
+.login-form { display: flex; flex-direction: column; gap: 10px; }
+.login-label { font-size: 12px; font-weight: 800; color: #6ee7b7; }
+.login-pw-wrap { display: flex; gap: 8px; align-items: center; }
+.login-pw-wrap input { flex: 1; min-width: 0; font-size: 16px; letter-spacing: 0.5px; }
+.login-pw-wrap .btn { flex-shrink: 0; height: 42px; }
+.login-error {
+  background: rgba(244, 63, 94, 0.18);
+  border: 1px solid #fb7185;
+  color: #fecdd3;
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(5, 13, 24, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1.5px solid rgba(0, 177, 106, 0.45);
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+.brand-wrap { display: flex; align-items: center; }
+.ortholite-brand { display: flex; align-items: center; gap: 11px; }
+.ortho-emblem {
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 3px 10px rgba(0, 177, 106, 0.42));
+}
+.ortho-text-group { display: flex; flex-direction: column; }
+.ortho-wordmark-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ortho-wordmark {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.3px;
+  color: #ffffff;
+  line-height: 1;
+}
+.ortho-wordmark .reg-mark { font-size: 10px; color: #34d399; font-weight: 700; margin-left: 1px; }
+.app-badge {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  color: #031520;
+  background: linear-gradient(90deg, #34d399, #38bdf8);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.realtime-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
+}
+.realtime-pill.is-syncing {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+  color: #bae6fd;
+}
+.realtime-pill.is-offline {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+.brand-sub { margin: 3px 0 0 0; font-size: 11.5px; color: #6ee7b7; font-weight: 600; }
+.header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-x: hidden;
+}
+
+.card {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+  scroll-margin-top: 104px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.btn {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-sm { padding: 5px 9px; font-size: 11.5px; }
+.btn-lg { padding: 13px 16px; font-size: 14px; }
+.btn-ortho {
+  background: linear-gradient(135deg, #00b16a, #0284c7);
+  border-color: #34d399;
+  color: #ffffff;
+}
+.btn-cyan { background: #0284c7; border-color: #38bdf8; }
+.btn-blue { background: var(--blue); border-color: #60a5fa; }
+.btn-slate { background: var(--surface-2); border-color: #334155; color: #e2e8f0; }
+.btn-emerald { background: #059669; border-color: #34d399; }
+.btn-amber { background: #d97706; border-color: #fbbf24; }
+.btn-danger { background: #be123c; border-color: #fb7185; }
+.btn-ghost { background: transparent; border-color: #334155; color: var(--muted); }
+.btn-camera-start {
+  width: 100%;
+  padding: 15px 16px;
+  font-size: 15px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #00b16a, #0ea5e9);
+  color: #031520;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 6px 22px rgba(0, 177, 106, 0.35);
+}
+.btn-camera-start.is-scanning {
+  background: linear-gradient(135deg, #e11d48, #f97316);
+  color: #fff;
+}
+
+input[type="text"], input[type="number"], select {
+  width: 100%;
+  background: #071222;
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--ortho-green-bright); }
+select {
+  cursor: pointer;
+  background-color: #071222;
+}
+.custom-other-input, .note-text-sub {
+  margin-top: 6px;
+}
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.field-group { min-width: 0; }
+@media (max-width: 640px) {
+  .setup-grid { grid-template-columns: 1fr; }
+  .mode-btn { font-size: 11px; padding: 6px 9px; }
+  .container { padding: 8px; }
+  .card { padding: 10px; }
+  .ortho-wordmark { font-size: 17px; }
+}
+.field-group label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #6ee7b7;
+  margin-bottom: 5px;
+}
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.chip {
+  background: var(--surface-2);
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.chip small { color: #94a3b8; font-weight: 600; }
+.chip.active {
+  background: rgba(0, 177, 106, 0.22);
+  border-color: var(--ortho-green-bright);
+  color: #ffffff;
+}
+.chip.active small { color: #a7f3d0; }
+
+.mode-bar {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.mode-toggle { display: flex; gap: 6px; flex-wrap: wrap; }
+.mode-btn {
+  background: #071222;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mode-btn.active {
+  background: rgba(0, 177, 106, 0.22);
+  border-color: var(--ortho-green-bright);
+  color: #6ee7b7;
+}
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+.sound-toggle input { width: auto; accent-color: var(--emerald); }
+
+.scanner-top-actions { display: flex; flex-direction: column; gap: 9px; }
+.manual-scan-box { display: flex; gap: 8px; width: 100%; }
+.manual-scan-box input { flex: 1; min-width: 0; }
+.manual-scan-box .btn { flex-shrink: 0; }
+.camera-viewport {
+  margin-top: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--ortho-green-bright);
+  background: #000;
+}
+#qr-reader { width: 100%; }
+.camera-hint {
+  text-align: center;
+  font-size: 12px;
+  color: #a7f3d0;
+  background: rgba(0, 177, 106, 0.2);
+  padding: 7px 10px;
+  font-weight: 700;
+}
+
+.result-card {
+  border: 2px solid var(--ortho-green-bright);
+  background: linear-gradient(180deg, #0b2229, #0c1728);
+}
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.result-header > div { min-width: 0; flex: 1; }
+.result-header .btn { flex-shrink: 0; }
+.rpro-badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rpro-code {
+  font-size: 18px;
+  font-weight: 900;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid #38bdf8;
+  padding: 3px 10px;
+  border-radius: 8px;
+}
+.type-pill {
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.2);
+  color: #7dd3fc;
+  border: 1px solid #38bdf8;
+}
+.status-pill {
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde047;
+  border: 1px solid #f59e0b;
+}
+.status-pill.is-done { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: #10b981; }
+.line-pill {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.2);
+  color: #e9d5ff;
+  border: 1px solid #a855f7;
+}
+.carton-pill {
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid #10b981;
+}
+.meta-line { margin-top: 6px; font-size: 12.5px; color: #cbd5e1; font-weight: 600; }
+
+.kpi-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.kpi-box {
+  background: rgba(5, 13, 24, 0.78);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.kpi-order { border-left: 5px solid var(--ortho-green-bright); }
+.kpi-stage { border-left: 5px solid var(--amber); }
+.kpi-lbl { font-size: 10.5px; font-weight: 800; color: var(--muted); }
+.kpi-num { font-size: 28px; font-weight: 900; color: #ffffff; line-height: 1.1; }
+.kpi-unit, .kpi-sub { font-size: 11.5px; color: #94a3b8; font-weight: 600; }
+.kpi-stage-val { font-size: 17px; font-weight: 900; color: #fde047; }
+
+.dup-alert-banner {
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.dup-alert-banner.is-warn {
+  background: rgba(244, 63, 94, 0.2);
+  border: 1.5px solid #fb7185;
+  color: #fecdd3;
+}
+.dup-alert-banner.is-info {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  color: #e0f2fe;
+}
+.dup-prev-box {
+  margin-top: 6px;
+  padding: 7px 10px;
+  background: rgba(7, 18, 34, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.45;
+}
+.dup-question-row {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dup-question-txt {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #fde68a;
+}
+.dup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.manual-match-list {
+  margin-top: 8px;
+  background: #071222;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.manual-match-list[hidden] { display: none !important; }
+.manual-match-head {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7dd3fc;
+  padding: 2px 6px;
+}
+.manual-match-item {
+  background: rgba(15, 29, 50, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  font-size: 12px;
+}
+.manual-match-item:hover {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.carton-check-banner {
+  background: rgba(0, 177, 106, 0.09);
+  border: 1px solid rgba(0, 177, 106, 0.42);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.carton-check-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.carton-check-title { font-size: 11.5px; font-weight: 900; color: #6ee7b7; }
+.carton-check-hint { font-size: 11.5px; font-weight: 800; color: #bae6fd; }
+.carton-check-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.carton-num-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex: 1;
+  min-width: 190px;
+}
+.carton-num-pair label {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 800;
+  color: #94a3b8;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.carton-num-pair input {
+  padding: 8px 10px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #6ee7b7;
+  text-align: center;
+}
+.carton-slash {
+  font-size: 20px;
+  font-weight: 900;
+  color: #64748b;
+  padding-bottom: 7px;
+}
+
+.check-status-banner {
+  background: rgba(5, 13, 24, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.check-label { font-size: 12px; font-weight: 800; color: #cbd5e1; }
+.check-label b { color: #6ee7b7; }
+.check-status-toggle { display: flex; gap: 8px; flex: 1; max-width: 440px; }
+.check-btn {
+  flex: 1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  background: #071222;
+  border: 1.5px solid #334155;
+  color: #94a3b8;
+  transition: all 0.15s ease;
+}
+.check-btn.check-ok.active {
+  background: rgba(0, 177, 106, 0.28);
+  border-color: #10b981;
+  color: #a7f3d0;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.25);
+}
+.check-btn.check-short.active {
+  background: rgba(244, 63, 94, 0.26);
+  border-color: #fb7185;
+  color: #fecdd3;
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.28);
+}
+
+.confirm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.qty-input-wrap { display: flex; gap: 6px; align-items: center; }
+.qty-big { font-size: 18px !important; color: #6ee7b7 !important; font-weight: 900 !important; }
+.confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.log-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.summary-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.sum-pill {
+  background: #071222;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 11px;
+  display: flex;
+  flex-direction: column;
+  min-width: 76px;
+}
+.sum-pill span { font-size: 10px; color: var(--muted); font-weight: 700; }
+.sum-pill strong { font-size: 16px; color: #fff; font-weight: 900; }
+.sum-green strong { color: #34d399; }
+.sum-amber strong { color: #fbbf24; }
+.sum-pill.sum-pill-btn {
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+.sum-pill.sum-pill-btn:hover { border-color: var(--amber); transform: translateY(-1px); }
+.sum-rose strong { color: #fb7185; }
+.excel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.leader-summary-banner {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(56, 189, 248, 0.08));
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.leader-summary-banner[hidden] { display: none !important; }
+.lsb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #6ee7b7;
+}
+.lsb-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lsb-stat {
+  background: #071222;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 11px;
+  display: flex;
+  flex-direction: column;
+  min-width: 110px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+.lsb-stat:hover { border-color: #38bdf8; transform: translateY(-1px); }
+.lsb-stat.active { border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35); }
+.lsb-stat span { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.lsb-stat strong { font-size: 15px; color: #fff; font-weight: 900; }
+.lsb-stat small { font-size: 10.5px; color: #cbd5e1; margin-top: 1px; }
+.lsb-stat.ok strong { color: #34d399; }
+.lsb-stat.short strong { color: #fb7185; }
+.lsb-stat.warn strong { color: #fbbf24; }
+.lsb-chip {
+  background: #071222;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: inherit;
+}
+.lsb-chip:hover { border-color: #34d399; background: rgba(16, 185, 129, 0.1); }
+
+.view-and-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.view-mode-toggle { display: flex; gap: 6px; flex-wrap: wrap; }
+.view-btn {
+  background: #071222;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.view-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--cyan);
+  color: #e0f2fe;
+}
+
+.log-filter-bar {
+  display: grid;
+  grid-template-columns: 2fr repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 960px) {
+  .log-filter-bar { grid-template-columns: 1fr 1fr; }
+  .log-filter-bar input { grid-column: 1 / -1; }
+  .confirm-actions { grid-template-columns: 1fr; }
+}
+
+.table-wrap { width: 100%; max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+.stock-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.stock-table th {
+  background: #071222;
+  color: #6ee7b7;
+  text-align: left;
+  padding: 9px 10px;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1.5px solid var(--border);
+}
+.stock-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(30, 51, 82, 0.65);
+  vertical-align: middle;
+}
+.stock-table tr.group-head td {
+  border-top: 2px solid rgba(0, 177, 106, 0.35);
+  background: rgba(0, 177, 106, 0.04);
+}
+.stock-table tr.group-sub td.blank-parent {
+  color: #475569;
+  border-left: 2px solid rgba(56, 189, 248, 0.2);
+}
+.stock-table tr:hover td { background: rgba(56, 189, 248, 0.07); }
+.stock-table th.num, .stock-table td.num { text-align: right; }
+.empty-cell { text-align: center; padding: 26px !important; color: var(--muted); }
+.diff-ok { color: #34d399; font-weight: 800; }
+.diff-warn { color: #fbbf24; font-weight: 800; }
+
+.badge-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.badge-check.ok {
+  background: rgba(0, 177, 106, 0.22);
+  color: #6ee7b7;
+  border: 1px solid #10b981;
+}
+.badge-check.short {
+  background: rgba(244, 63, 94, 0.22);
+  color: #fecdd3;
+  border: 1px solid #fb7185;
+}
+.loc-tag {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+  font-weight: 800;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.modal-dialog {
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--ortho-green-bright);
+  border-radius: 14px;
+  padding: 0;
+  width: min(440px, 94vw);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+}
+.modal-dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+.dialog-form { display: flex; flex-direction: column; }
+.dialog-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dialog-head h3 { margin: 0; font-size: 15px; }
+.dialog-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.dialog-body label { font-size: 12px; font-weight: 700; color: #6ee7b7; display: flex; flex-direction: column; gap: 4px; }
+.dialog-foot {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.field-label-row label { margin: 0; }
+.btn-xs {
+  padding: 3px 8px;
+  font-size: 11px;
+  border-radius: 7px;
+  font-weight: 800;
+}
+.loc-mgr-add-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.loc-mgr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.loc-mgr-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 5px;
+  align-items: center;
+}
+.loc-mgr-inp {
+  min-width: 0;
+  padding: 6px 9px !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+}
+
+/* ---- Top Tabs & Die Cut Comparison Dashboard ---- */
+.top-nav-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nav-tab {
+  flex: 1;
+  min-width: 190px;
+  background: var(--surface);
+  color: #94a3b8;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+.nav-tab.active {
+  background: linear-gradient(135deg, rgba(0, 177, 106, 0.24), rgba(2, 132, 199, 0.22));
+  border-color: var(--ortho-green-bright);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 177, 106, 0.22);
+}
+.tab-badge {
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 900;
+}
+.tab-panel { display: flex; flex-direction: column; gap: 12px; }
+.tab-panel[hidden] { display: none !important; }
+
+.dc-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dc-title { margin: 0; font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dc-type-pill {
+  background: rgba(0, 177, 106, 0.24);
+  border: 1px solid #10b981;
+  color: #6ee7b7;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.dc-sub { margin: 4px 0 0 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+.dc-header-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dc-header-tools select { width: auto; min-width: 155px; padding: 8px 10px; font-size: 13px; }
+
+.dc-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+@media (max-width: 980px) {
+  .dc-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .dc-stage-grid { grid-template-columns: 1fr; }
+}
+
+.dc-stage-card {
+  background: #071222;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.dc-stage-card:hover { border-color: var(--cyan); }
+.dc-stage-card.active {
+  border-color: var(--ortho-green-bright);
+  background: linear-gradient(180deg, rgba(0, 177, 106, 0.14), #071222);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), 0 8px 20px rgba(0, 177, 106, 0.16);
+}
+.dc-sc-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.dc-sc-name { font-size: 12.5px; font-weight: 900; color: #38bdf8; letter-spacing: 0.3px; }
+.dc-sc-pct {
+  font-size: 12px;
+  font-weight: 900;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.18);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.dc-sc-nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.dc-sc-metric { display: flex; flex-direction: column; }
+.dc-sc-metric span { font-size: 10px; color: var(--muted); font-weight: 700; }
+.dc-sc-metric strong { font-size: 15px; font-weight: 900; }
+.dc-sc-metric small { font-size: 10.5px; color: #94a3b8; font-weight: 700; }
+.dc-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #13223a;
+  overflow: hidden;
+}
+.dc-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00b16a, #38bdf8);
+  transition: width 0.25s ease;
+}
+.dc-sc-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+
+.dc-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.dc-filter-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+@media (max-width: 760px) {
+  .dc-filter-row { grid-template-columns: 1fr 1fr; }
+  .dc-filter-row input { grid-column: 1 / -1; }
+}
+
+.badge-pending {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: #0f172a;
+  color: #fff;
+  border: 1.5px solid var(--cyan);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  max-width: 92vw;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+.toast.ok { border-color: var(--emerald); color: #a7f3d0; }
+.toast.warn { border-color: var(--amber); color: #fde68a; }
+.toast.err { border-color: var(--rose); color: #fecdd3; }
+
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+
+<body>
+  <!-- PASSWORD LOGIN GATE (1 lần dính luôn trừ khi Đăng xuất) -->
+  <section class="login-gate" id="login-overlay" aria-label="Đăng nhập truy cập Stockcount">
+    <div class="login-card">
+      <div class="login-brand">
+        <svg viewBox="0 0 44 44" width="46" height="46" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="44" height="44" rx="11" fill="url(#orthoLoginGrad)" />
+          <circle cx="22" cy="22" r="13.5" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.92" />
+          <path d="M14.5 23.5C14.5 17.8 18.8 13.5 24.5 13.5C27.4 13.5 29.8 14.7 31.2 16.5C26.5 16.5 21.8 19.6 19.5 25.4C18.6 27.6 18.4 29.2 18.5 30.8C16 29.3 14.5 26.6 14.5 23.5Z" fill="#ffffff" />
+          <circle cx="27.2" cy="26.2" r="3.4" fill="#ffffff" fill-opacity="0.95" />
+          <defs>
+            <linearGradient id="orthoLoginGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#00B16A" />
+              <stop offset="1" stop-color="#0284C7" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <div class="ortho-wordmark">OrthoLite<sup class="reg-mark">®</sup></div>
+          <div class="app-badge">STOCKCOUNT QR</div>
+        </div>
+      </div>
+
+      <h2 class="login-title">🔐 Đăng Nhập Để Mở App Scan</h2>
+      <p class="login-sub">Chỉ cần nhập mật khẩu 1 lần — tự giữ đăng nhập trên máy trừ khi bấm Đăng Xuất.</p>
+
+      <form id="login-form" class="login-form">
+        <label class="login-label" for="login-password-input">Mật khẩu truy cập</label>
+        <div class="login-pw-wrap">
+          <input type="password" id="login-password-input" placeholder="Nhập mật khẩu mở khóa..." autocomplete="current-password" required />
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-pw" aria-label="Hiện mật khẩu">👁</button>
+        </div>
+        <div class="login-error" id="login-error-msg" hidden></div>
+        <button type="submit" class="btn btn-camera-start" id="btn-login-submit">🔓 MỞ KHÓA VÀO QUÉT</button>
+      </form>
+    </div>
+  </section>
+
+  <header class="app-header" id="app-header" hidden>
+    <div class="brand-wrap">
+      <!-- OrthoLite® Official Inspired Geometric Mark + Wordmark -->
+      <div class="ortholite-brand" aria-label="OrthoLite Stockcount QR">
+        <div class="ortho-emblem" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="44" height="44" rx="11" fill="url(#orthoGrad)" />
+            <circle cx="22" cy="22" r="13.5" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.92" />
+            <path
+              d="M14.5 23.5C14.5 17.8 18.8 13.5 24.5 13.5C27.4 13.5 29.8 14.7 31.2 16.5C26.5 16.5 21.8 19.6 19.5 25.4C18.6 27.6 18.4 29.2 18.5 30.8C16 29.3 14.5 26.6 14.5 23.5Z"
+              fill="#ffffff" />
+            <circle cx="27.2" cy="26.2" r="3.4" fill="#ffffff" fill-opacity="0.95" />
+            <defs>
+              <linearGradient id="orthoGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#00B16A" />
+                <stop offset="1" stop-color="#0284C7" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="ortho-text-group">
+          <div class="ortho-wordmark-row">
+            <span class="ortho-wordmark">OrthoLite<sup class="reg-mark">®</sup></span>
+            <span class="app-badge">STOCKCOUNT QR</span>
+            <span class="realtime-pill mono" id="realtime-status-pill">🟢 Realtime Sync</span>
+          </div>
+          <p class="brand-sub" id="ovn-status-text">Đang kiểm tra dữ liệu OVN Pro Schedule...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn btn-emerald" id="btn-sync-realtime"
+        title="Đồng bộ ngay lượt quét Stockcount với các điện thoại khác">
+        🔄 Sync Máy Khác
+      </button>
+      <button type="button" class="btn btn-ortho" id="btn-sync-ovn"
+        title="Kéo Read-Only lịch OVN Pro Schedule từ Cloudflare D1">
+        ⟳ Kéo OVN Cloud
+      </button>
+      <button type="button" class="btn btn-slate" id="btn-import-ovn"
+        title="Đổ trực tiếp file Excel Ovn Pro Schedule (.xlsb/.xlsx)">
+        📂 Đổ Excel OVN
+      </button>
+      <button type="button" class="btn btn-danger btn-sm" id="btn-logout"
+        title="Đăng xuất và khóa màn hình quét">
+        🚪 Đăng Xuất
+      </button>
+    </div>
+  </header>
+
+  <main class="container" id="app-main" hidden>
+    <!-- TOP TABS -->
+    <nav class="top-nav-tabs" aria-label="Chuyển màn hình">
+      <button type="button" class="nav-tab active" data-tab="scan">
+        📷 Quét QR &amp; Kiểm Đếm
+      </button>
+      <button type="button" class="nav-tab" data-tab="diecut">
+        📊 Đối Chiếu DIE CUT (OVN vs Đã Kiểm) <span class="tab-badge mono" id="diecut-tab-badge">0/0</span>
+      </button>
+    </nav>
+
+    <div id="tab-panel-scan" class="tab-panel">
+      <!-- 1. THIẾT LẬP PHIÊN QUÉT: KHU VỰC & LEADER (DROPDOWN GỌN ĐẸP) -->
+      <section class="card setup-card" aria-label="Thiết lập phiên kiểm đếm">
+        <div class="setup-grid">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="location-select">📍 VỊ TRÍ / KHU VỰC <span style="color:#fb7185;">* (Bắt buộc)</span></label>
+              <button type="button" class="btn btn-slate btn-xs" id="btn-manage-locations" title="Thêm, sửa hoặc xóa Vị trí trong dropdown (đồng bộ mọi máy)">⚙️ Thêm/Sửa Vị Trí</button>
+            </div>
+            <select id="location-select"></select>
+            <input type="text" id="location-input" class="custom-other-input" placeholder="Nhập tên khu vực khác..."
+              hidden />
+          </div>
+
+          <div class="field-group">
+            <label for="leader-select">👤 LEADER XÁC NHẬN <span style="color:#fb7185;">* (Bắt buộc)</span></label>
+            <select id="leader-select"></select>
+            <input type="text" id="leader-input" class="custom-other-input" placeholder="Nhập tên Leader khác..."
+              autocomplete="name" hidden />
+          </div>
+        </div>
+
+        <div class="mode-bar">
+          <div class="mode-toggle" role="group" aria-label="Chế độ quét">
+            <button type="button" class="mode-btn active" data-scan-mode="review">📝 Quét &amp; Kiểm Đủ / Thiếu</button>
+            <button type="button" class="mode-btn" data-scan-mode="auto">⚡ Quét Liên Tục (Mặc định ĐỦ)</button>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <label class="sound-toggle">
+              <input type="checkbox" id="block-dup-auto" checked />
+              <span>🛡️ Chặn lưu trùng máy khác</span>
+            </label>
+            <label class="sound-toggle">
+              <input type="checkbox" id="sound-enabled" checked />
+              <span>🔊 Bíp &amp; Rung</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. KHUNG CAMERA QUÉT QR & Ô BẮN / NHẬP RPRO -->
+      <section class="card scanner-card" aria-label="Quét mã QR">
+        <div class="scanner-top-actions">
+          <button type="button" class="btn btn-camera-start" id="btn-toggle-camera">
+            📷 BẬT CAMERA QUÉT QR TEM THÙNG / RPRO
+          </button>
+          <div class="manual-scan-box">
+            <input type="text" id="manual-qr-input" class="mono"
+              placeholder="Bắn súng QR (SLT|RPRO|Thùng) hoặc gõ mã RPRO / SO (VD: 0275, 1118-0275)..." autocomplete="off" />
+            <button type="button" class="btn btn-blue" id="btn-manual-lookup">🔍 Tra RPRO</button>
+          </div>
+        </div>
+
+        <div class="manual-match-list" id="manual-match-list" hidden></div>
+        <div class="dup-alert-banner" id="dup-alert-banner" hidden></div>
+
+        <div class="camera-viewport" id="camera-viewport" hidden>
+          <div id="qr-reader"></div>
+          <div class="camera-hint">Đưa mã QR vào khung — tự động tách SLT • RPRO • Số Thùng &amp; tra OVN tức thì</div>
+        </div>
+      </section>
+
+      <!-- 3. THẺ KẾT QUẢ TRA CỨU RPRO + XÁC NHẬN TRẠNG THÁI KIỂM (ĐỦ / KHÔNG ĐỦ) -->
+      <section class="card result-card" id="scan-result-card" hidden aria-live="polite">
+        <div class="result-header">
+          <div>
+            <div class="rpro-badge-row">
+              <span class="rpro-code mono" id="res-rpro">--</span>
+              <span class="type-pill" id="res-type-order">--</span>
+              <span class="status-pill" id="res-status">--</span>
+              <span class="line-pill" id="res-line">Line --</span>
+              <span class="carton-pill mono" id="res-carton" hidden>Thùng --</span>
+            </div>
+            <div class="meta-line" id="res-meta">--</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-result">✕ Đóng</button>
+        </div>
+
+        <div class="kpi-result-grid">
+          <div class="kpi-box kpi-order">
+            <span class="kpi-lbl">QTY ORDER (OVN PRO SCHEDULE)</span>
+            <strong class="kpi-num mono" id="res-qty-order">0</strong>
+            <span class="kpi-unit">pairs</span>
+          </div>
+          <div class="kpi-box kpi-stage">
+            <span class="kpi-lbl">STATUS / VỊ TRÍ CÔNG ĐOẠN HIỆN TẠI</span>
+            <strong class="kpi-stage-val" id="res-stage-detail">--</strong>
+            <span class="kpi-sub" id="res-stage-time">--</span>
+          </div>
+        </div>
+
+        <!-- Chọn Full Thùng / Chỉnh Số Thùng Đủ (VD: 11/11 thùng) -->
+        <div class="carton-check-banner" id="carton-check-banner">
+          <div class="carton-check-head">
+            <span class="carton-check-title">📦 SỐ THÙNG KIỂM ĐẾM (Tự chỉnh hoặc bấm Kiểm Full):</span>
+            <span class="carton-check-hint mono" id="res-carton-progress-hint">--</span>
+          </div>
+          <div class="carton-check-controls">
+            <div class="carton-num-pair">
+              <label>Đã kiểm
+                <input type="number" inputmode="numeric" id="confirm-cartons-checked" class="mono" min="0" step="1"
+                  placeholder="11" />
+              </label>
+              <span class="carton-slash">/</span>
+              <label>Tổng thùng
+                <input type="number" inputmode="numeric" id="confirm-cartons-total" class="mono" min="0" step="1"
+                  placeholder="11" />
+              </label>
+            </div>
+            <button type="button" class="btn btn-emerald" id="btn-full-cartons">
+              ✓ Kiểm Full Thùng
+            </button>
+          </div>
+        </div>
+
+        <!-- 1-Tap Check Status (ĐỦ / KHÔNG ĐỦ) -->
+        <div class="check-status-banner">
+          <span class="check-label">✅ TRẠNG THÁI KIỂM TẠI <b id="res-check-loc-label">VỊ TRÍ</b>:</span>
+          <div class="check-status-toggle" id="check-status-group" role="group" aria-label="Trạng thái kiểm">
+            <button type="button" class="check-btn check-ok active" data-check-status="ĐỦ">
+              ✓ ĐỦ (COMPLETE)
+            </button>
+            <button type="button" class="check-btn check-short" data-check-status="KHÔNG ĐỦ">
+              ✕ KHÔNG ĐỦ (THIẾU / LỆCH)
+            </button>
+          </div>
+        </div>
+
+        <div class="confirm-grid">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="confirm-location-select">📍 Vị trí xác nhận <span style="color:#fb7185;">*</span></label>
+              <button type="button" class="btn btn-slate btn-xs" id="btn-manage-locations-card" title="Thêm/sửa vị trí mới vào dropdown">⚙️ Thêm/Sửa</button>
+            </div>
+            <select id="confirm-location-select"></select>
+            <input type="text" id="confirm-location" class="custom-other-input" placeholder="VD: LINE D1, KHO TẠM..."
+              hidden />
+          </div>
+
+          <div class="field-group">
+            <label for="confirm-leader-select">👤 Leader xác nhận <span style="color:#fb7185;">*</span></label>
+            <select id="confirm-leader-select"></select>
+            <input type="text" id="confirm-leader" class="custom-other-input" placeholder="Tên Leader..." hidden />
+          </div>
+
+          <div class="field-group">
+            <label for="confirm-count-qty">📦 Số lượng kiểm thực tế</label>
+            <div class="qty-input-wrap">
+              <input type="number" inputmode="decimal" id="confirm-count-qty" class="mono qty-big" min="0" step="any" />
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-match-order-qty">= Order</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="note-preset-select">📝 Ghi chú nhanh (Chọn mẫu hoặc tự gõ)</label>
+            <select id="note-preset-select">
+              <option value="">-- Chọn ghi chú nhanh (tùy chọn) --</option>
+              <option value="Đủ hàng, đúng tem QR">✓ Đủ hàng, đúng tem QR</option>
+              <option value="Thiếu thùng">⚠️ Thiếu thùng</option>
+              <option value="Thiếu đôi theo size">⚠️ Thiếu đôi theo size</option>
+              <option value="Hàng rách / lỗi QC">⚠️ Hàng rách / lỗi QC</option>
+              <option value="Chờ chuyển line / nhập kho">⏳ Chờ chuyển line / nhập kho</option>
+            </select>
+            <input type="text" id="confirm-note" class="note-text-sub"
+              placeholder="Hoặc gõ chi tiết (VD: THIẾU 2 ĐÔI SIZE 7)..." />
+          </div>
+        </div>
+
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-emerald btn-lg" id="btn-save-scan">
+            ✓ XÁC NHẬN LƯU DÒNG KIỂM
+          </button>
+          <button type="button" class="btn btn-ortho btn-lg" id="btn-save-next">
+            📷 LƯU &amp; QUÉT TIẾP
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. THỐNG KÊ & BẢNG STOCKCOUNT ORTHOLITE (GOM NHÓM RPRO + DẠNG PHẲNG) -->
+      <section class="card log-card" aria-label="Bảng theo dõi Stockcount">
+        <div class="log-top">
+          <div class="summary-pills">
+            <div class="sum-pill">
+              <span>Lượt Kiểm</span>
+              <strong class="mono" id="sum-scans">0</strong>
+            </div>
+            <div class="sum-pill sum-green">
+              <span>ĐỦ</span>
+              <strong class="mono" id="sum-ok-count">0</strong>
+            </div>
+            <div class="sum-pill sum-rose">
+              <span>KHÔNG ĐỦ</span>
+              <strong class="mono" id="sum-short-count">0</strong>
+            </div>
+            <div class="sum-pill">
+              <span>Tổng Order</span>
+              <strong class="mono" id="sum-order-qty">0</strong>
+            </div>
+            <div class="sum-pill sum-green">
+              <span>Tổng Đếm</span>
+              <strong class="mono" id="sum-count-qty">0</strong>
+            </div>
+            <div class="sum-pill sum-amber">
+              <span>Chênh Lệch</span>
+              <strong class="mono" id="sum-diff-qty">0</strong>
+            </div>
+          </div>
+
+          <div class="excel-actions">
+            <button type="button" class="btn btn-emerald" id="btn-export-excel">
+              📥 Xuất Excel Stockcount
+            </button>
+            <button type="button" class="btn btn-amber" id="btn-import-stockcount">
+              📤 Đổ / Gộp Excel
+            </button>
+          </div>
+        </div>
+
+        <div class="view-and-filter-bar">
+          <div class="view-mode-toggle" id="view-mode-group" role="group" aria-label="Kiểu hiển thị bảng">
+            <button type="button" class="view-btn active" data-view-mode="grouped">📊 Bảng Gom Theo RPRO</button>
+            <button type="button" class="view-btn" data-view-mode="flat">📄 Bảng Chi Tiết Phẳng</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-log-filters" hidden>✕ Xóa lọc</button>
+          </div>
+          <div class="log-filter-bar">
+            <input type="text" id="log-search" placeholder="🔍 Tìm RPRO, Type, Khu vực, Leader, Ghi chú, Ngày..." />
+            <select id="log-type-filter">
+              <option value="">Tất cả Type order</option>
+            </select>
+            <select id="log-location-filter">
+              <option value="">Tất cả Khu vực</option>
+            </select>
+            <select id="log-check-filter">
+              <option value="">Tất cả ĐỦ / THIẾU</option>
+              <option value="ĐỦ">✓ ĐỦ</option>
+              <option value="KHÔNG ĐỦ">✕ KHÔNG ĐỦ</option>
+            </select>
+            <select id="log-leader-filter">
+              <option value="">Tất cả Leader</option>
+            </select>
+            <select id="log-status-filter">
+              <option value="">Tất cả Status</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="leader-summary-banner" id="leader-summary-banner" hidden></div>
+
+        <div class="table-wrap">
+          <table class="stock-table">
+            <thead id="stock-log-thead">
+              <tr>
+                <th>PRRO (RPRO)</th>
+                <th>Type order</th>
+                <th class="num">QTY ORDER</th>
+                <th>STATUS</th>
+                <th>VỊ TRÍ (Tự điền)</th>
+                <th>Leader</th>
+                <th>Trạng thái Kiểm</th>
+                <th>GHI CHÚ</th>
+                <th>SLT / Thùng</th>
+                <th>Ngày Giờ Quét</th>
+                <th>Sửa</th>
+              </tr>
+            </thead>
+            <tbody id="stock-log-tbody">
+              <tr>
+                <td colspan="11" class="empty-cell">Chưa có lượt quét nào — chọn Vị trí, bật Camera hoặc bắn mã RPRO để
+                  bắt đầu!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: ĐỐI CHIẾU TYPE ORDER DIE CUT (WIP IN LEANLINE / PACKING / KHO TẠM / STORED) -->
+    <div id="tab-panel-diecut" class="tab-panel" hidden>
+      <section class="card dc-overview-card" aria-label="Tổng quan đối chiếu Die Cut">
+        <div class="dc-header-row">
+          <div>
+            <h2 class="dc-title">📊 ĐỐI CHIẾU TYPE ORDER: <span class="dc-type-pill" id="dc-active-type-label">DIE
+                CUT</span></h2>
+            <p class="dc-sub">So sánh trực tiếp OVN Pro Schedule vs Dữ liệu đã Scan kiểm đếm qua 4 công đoạn</p>
+          </div>
+          <div class="dc-header-tools">
+            <select id="dc-type-filter" title="Lọc Type order">
+              <option value="DIE CUT">Type: DIE CUT</option>
+              <option value="MOLDED">Type: MOLDED</option>
+              <option value="ALL">Tất cả Type order</option>
+            </select>
+            <button type="button" class="btn btn-emerald" id="btn-export-diecut-excel">
+              📥 Xuất Excel Đối Chiếu
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Stage Cards: WIP IN LEANLINE | PACKING | KHO TẠM | STORED -->
+        <div class="dc-stage-grid" id="dc-stage-cards"></div>
+
+        <!-- Overall Summary Strip -->
+        <div class="dc-summary-strip" id="dc-summary-strip"></div>
+      </section>
+
+      <section class="card dc-table-card" aria-label="Bảng so sánh chi tiết Die Cut">
+        <div class="dc-filter-row">
+          <select id="dc-stage-filter" title="Lọc công đoạn">
+            <option value="ALL">Tất cả 4 công đoạn</option>
+            <option value="WIP IN LEANLINE">WIP IN LEANLINE</option>
+            <option value="PACKING">PACKING</option>
+            <option value="KHO TẠM">KHO TẠM</option>
+            <option value="STORED">STORED</option>
+          </select>
+          <select id="dc-state-filter" title="Lọc trạng thái kiểm">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="pending">⏳ Chưa Kiểm</option>
+            <option value="checked">✓ Đã Scan / Đã Kiểm</option>
+            <option value="ok">✅ Đủ</option>
+            <option value="short">✕ Không Đủ</option>
+          </select>
+          <input type="text" id="dc-search-input" placeholder="🔍 Tìm RPRO, SO, Mold, Line, Vị trí, Ghi chú..." />
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-dc-filters" hidden>✕ Xóa lọc</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>RPRO / Mold / Line</th>
+                <th>Type order</th>
+                <th>Công đoạn OVN</th>
+                <th class="num">QTY ORDER (OVN)</th>
+                <th class="num">SL Đã Scan</th>
+                <th>Vị trí &amp; Leader Kiểm</th>
+                <th>Đối Chiếu</th>
+                <th>Ghi chú</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="dc-compare-tbody">
+              <tr>
+                <td colspan="10" class="empty-cell">Chưa có dữ liệu OVN Pro Schedule — bấm Kéo OVN Cloud hoặc Đổ Excel
+                  OVN để đối chiếu!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="ovn-file-picker" accept=".xlsb,.xlsx,.xlsm,.xls,.csv" hidden />
+  <input type="file" id="stockcount-import-picker" accept=".xlsx,.xls,.xlsb,.csv" multiple hidden />
+
+  <!-- Native edit dialog for quick inline update -->
+  <dialog id="edit-scan-dialog" class="modal-dialog">
+    <form method="dialog" class="dialog-form" id="edit-scan-form">
+      <div class="dialog-head">
+        <h3>✏️ Cập Nhật Kiểm Đếm <span id="edit-rpro-title" class="mono"></span></h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-edit">✕</button>
+      </div>
+      <div class="dialog-body">
+        <label>Trạng thái Kiểm
+          <select id="edit-check-status">
+            <option value="ĐỦ">✓ ĐỦ</option>
+            <option value="KHÔNG ĐỦ">✕ KHÔNG ĐỦ</option>
+          </select>
+        </label>
+        <label>Vị trí (LINE D1..D4 / KHO TẠM / KHO CHÍNH)
+          <input type="text" id="edit-loc" required />
+        </label>
+        <label>Leader xác nhận
+          <input type="text" id="edit-leader" required />
+        </label>
+        <label>Số lượng đếm thực tế
+          <input type="number" inputmode="decimal" id="edit-qty" min="0" step="any" required />
+        </label>
+        <label>Số thùng (VD: 11/11 (FULL) hoặc 9/11)
+          <input type="text" id="edit-carton" class="mono" placeholder="VD: 11/11 (FULL)" />
+        </label>
+        <label>Ghi chú (VD: THIẾU 2 ĐÔI SIZE 7)
+          <input type="text" id="edit-note" />
+        </label>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-slate" id="btn-cancel-edit">Hủy</button>
+        <button type="submit" class="btn btn-emerald">💾 Lưu Cập Nhật</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Quick Add/Edit/Delete Location Dropdown Manager -->
+  <dialog id="manage-locations-dialog" class="modal-dialog">
+    <div class="dialog-form">
+      <div class="dialog-head">
+        <h3>📍 Quản Lý Dropdown Vị Trí</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-manage-locs">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div style="font-size:11.5px; color:#94a3b8; line-height:1.4;">
+          Thêm hoặc sửa tên Vị trí tại đây sẽ có ngay trong dropdown &amp; tự đồng bộ sang tất cả điện thoại đang dùng!
+        </div>
+        <div class="loc-mgr-add-row">
+          <input type="text" id="new-loc-name-input" placeholder="Nhập vị trí mới (VD: KỆ B1, LINE H1)..." autocomplete="off" />
+          <button type="button" class="btn btn-emerald btn-sm" id="btn-add-loc-item">+ Thêm Ngay</button>
+        </div>
+        <div class="loc-mgr-list" id="loc-manager-list"></div>
+      </div>
+      <div class="dialog-foot" style="justify-content:space-between;">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-default-locs">↺ Khôi phục mặc định</button>
+        <button type="button" class="btn btn-blue btn-sm" id="btn-done-manage-locs">✓ Xong</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+(() => {
+// EuroPlan Stockcount QR Scanner — Independent Mobile-First App
+// Read-only OVN Pro Schedule integration (Cloudflare D1 + Excel Import/Export)
+
+const D1_OVN_ENDPOINT = 'https://europlan-d1.thanhloi14041998.workers.dev';
+const DB_NAME = 'EuroPlanStockcountDB';
+const DB_VERSION = 1;
+
+const STOCKCOUNT_SYNC_ID = 'stockcount_qr_v1'; // Dedicated row on Cloudflare D1, 100% isolated from EuroPlan
+const DEFAULT_LOCATIONS = ['LINE D1', 'LINE D2', 'LINE D3', 'LINE D4', 'LINE H2', 'KHO TẠM', 'KHO CHÍNH', 'STORED'];
+const DEFAULT_LEADERS = ['HỮU ANH', 'HÒA', 'HIỂU', 'KIỀU', 'TRINH', 'TUÂN', 'AN'];
+
+function filterOutLegacyLeader(arr) {
+  return (Array.isArray(arr) ? arr : []).filter(x => cleanVal(x).toUpperCase() !== 'LÊ THÀNH LỢI');
+}
+
+const storedLeader = localStorage.getItem('sc_leader') || '';
+const appState = {
+  ordersMap: new Map(), // Key: normalized RPRO & short suffix & SO -> order object (O(1) lookup)
+  ordersList: [],       // Deduplicated list of all loaded OVN orders
+  ordersCount: 0,
+  ovnSourceLabel: 'Chưa nạp dữ liệu OVN',
+  ovnUpdatedAt: '',
+  ovnStamp: '',
+  ovnRowUpdatedAt: '',
+  lastOvnBgCheckMs: 0,
+  scans: [], // Stockcount log array synced across devices on isolated D1 row
+  deletedScanIds: [],
+  realtimeUpdatedAt: '',
+  lastRealtimePullMs: 0,
+  pendingCloudPush: false,
+  isSyncingRealtime: false,
+  isAuthenticated: false,
+  appBooted: false,
+  scanMode: localStorage.getItem('sc_mode') || 'review',
+  viewMode: localStorage.getItem('sc_view_mode') || 'grouped',
+  activeTab: 'scan',
+  dcTypeFilter: 'DIE CUT',
+  dcStageFilter: 'ALL',
+  dcStateFilter: 'all',
+  leader: storedLeader.toUpperCase() === 'LÊ THÀNH LỢI' ? '' : storedLeader,
+  location: localStorage.getItem('sc_location') || '',
+  customLeaders: filterOutLegacyLeader(JSON.parse(localStorage.getItem('sc_leaders_list') || 'null') || DEFAULT_LEADERS),
+  customLocations: JSON.parse(localStorage.getItem('sc_locations_list') || 'null') || DEFAULT_LOCATIONS,
+  locationsUpdatedAt: localStorage.getItem('sc_locations_updated_at') || '',
+  confirmCheckStatus: 'ĐỦ',
+  currentOrder: null,
+  currentQrMeta: null,
+  lastScanRaw: '',
+  isScanning: false,
+  html5Qr: null,
+  editingScanId: null,
+  editingDupScanId: null
+};
+
+// ---------------- IndexedDB Persistence (with fast localStorage fallback for file://) ----------------
+let idbUnavailable = false;
+function openDb() {
+  return new Promise((resolve, reject) => {
+    if (idbUnavailable) return reject(new Error('idb disabled'));
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) { settled = true; idbUnavailable = true; reject(new Error('idb timeout')); }
+    }, 300);
+    try {
+      if (typeof indexedDB === 'undefined') { idbUnavailable = true; clearTimeout(timer); return reject(new Error('no idb')); }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      };
+      req.onsuccess = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(req.result); } };
+      req.onerror = () => { if (!settled) { settled = true; idbUnavailable = true; clearTimeout(timer); reject(req.error); } };
+      req.onblocked = () => { if (!settled) { settled = true; idbUnavailable = true; clearTimeout(timer); reject(new Error('idb blocked')); } };
+    } catch (e) { idbUnavailable = true; clearTimeout(timer); reject(e); }
+  });
+}
+
+async function idbGet(key) {
+  try {
+    const db = await openDb();
+    const res = await new Promise((resolve) => {
+      const tx = db.transaction('kv', 'readonly');
+      const req = tx.objectStore('kv').get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+    if (res !== undefined && res !== null) return res;
+  } catch { }
+  try {
+    const ls = localStorage.getItem('sc_fallback_' + key);
+    return ls ? JSON.parse(ls) : null;
+  } catch { return null; }
+}
+
+async function idbSet(key, val) {
+  try {
+    const db = await openDb();
+    await new Promise((resolve) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+    return true;
+  } catch { }
+  try {
+    localStorage.setItem('sc_fallback_' + key, JSON.stringify(val));
+    return true;
+  } catch { return false; }
+}
+
+// ---------------- Audio Beep & Toast ----------------
+let audioCtx = null;
+function playBeep(ok = true) {
+  const soundChk = document.getElementById('sound-enabled');
+  if (soundChk && !soundChk.checked) return;
+  try {
+    if (navigator.vibrate) navigator.vibrate(ok ? [70] : [120, 60, 120]);
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = ok ? 'sine' : 'square';
+    osc.frequency.value = ok ? 1480 : 320;
+    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (ok ? 0.11 : 0.22));
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + (ok ? 0.12 : 0.23));
+  } catch { }
+}
+
+let toastTimer = null;
+function showToast(msg, type = 'info') {
+  const el = document.getElementById('app-toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'toast ' + type;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
+}
+
+// ---------------- OVN Pro Schedule Parser & Map Builder ----------------
+function cleanVal(v) {
+  if (v === null || v === undefined) return '';
+  return String(v).trim();
+}
+
+function hasVal(v) {
+  const s = cleanVal(v);
+  return !!(s && s !== '-' && s !== '--' && s !== '0' && s.toLowerCase() !== 'null');
+}
+
+function parseOvnNumber(v) {
+  if (typeof v === 'number' && !isNaN(v)) return v;
+  const s = cleanVal(v).replace(/,/g, '');
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function detectStageLocation(o) {
+  const st = cleanVal(o.status).toUpperCase();
+  const pairs = [
+    { key: 'stored', label: '9. STORED (Đã nhập kho thành phẩm)' },
+    { key: 'khoTam', label: '8. KHO TẠM (Chờ xuất / Kho tạm)' },
+    { key: 'leanOut', label: '7. LEAN_OUT (Hoàn thành Leanline)' },
+    { key: 'leanIn', label: '6. LEAN_IN (Đang chạy Leanline)' },
+    { key: 'moldOut', label: '5.1 MOLD_OUT (Ra khuôn Molding)' },
+    { key: 'moldIn', label: '5. MOLD_IN (Đang ép Molding)' },
+    { key: 'slipting', label: '4.1 SLIPTING (Tách bào)' },
+    { key: 'pre', label: '4. PRE(PRO) (Prefiting)' },
+    { key: 'lam', label: '3. LAMINATION (Cán dán)' }
+  ];
+  for (const p of pairs) {
+    if (hasVal(o[p.key])) return { stageLabel: p.label, stageTime: cleanVal(o[p.key]), isDone: p.key === 'stored' || p.key === 'khoTam' };
+  }
+  if (st.includes('STORED') || st.startsWith('9.')) return { stageLabel: o.status || '9. STORED', stageTime: cleanVal(o.stored), isDone: true };
+  if (st.includes('KHO') || st.startsWith('8.')) return { stageLabel: o.status || '8. KHO TẠM', stageTime: cleanVal(o.khoTam), isDone: true };
+  if (st) return { stageLabel: o.status, stageTime: '', isDone: false };
+  if (hasVal(o.recievedMat)) return { stageLabel: '2. Đã nhận vật tư (Chờ cắt/dán)', stageTime: cleanVal(o.recievedMat), isDone: false };
+  return { stageLabel: '1. Kế hoạch PPC (Chưa nhận liệu)', stageTime: cleanVal(o.finishDate), isDone: false };
+}
+
+function buildOvnIndex(headers, rawRows) {
+  const map = new Map();
+  const list = [];
+  const hdr = (headers || []).map(h => cleanVal(h).toLowerCase());
+  const col = (names, fallbackIdx) => {
+    for (const nm of names) {
+      const exact = hdr.findIndex(h => h === nm);
+      if (exact >= 0) return exact;
+    }
+    for (const nm of names) {
+      const partial = hdr.findIndex(h => h.includes(nm));
+      if (partial >= 0) return partial;
+    }
+    return fallbackIdx;
+  };
+
+  const cSo = col(['so'], 0);
+  const cPro = col(['pro order', 'rpro', 'pro_order'], 1);
+  const cBrand = col(['brand'], 2);
+  const cCust = col(['customer'], 3);
+  const cType = col(['type oder', 'type order'], 4);
+  const cMold = col(['#moldtype', 'moldtype', 'mold'], 5);
+  const cQty = col(['qtyorder', 'qty order', 'qty'], 6);
+  const cRecMat = col(['recieved material', 'received material'], 8);
+  const cLam = col(['lamination(pro)'], 11);
+  const cPre = col(['pre(pro)'], 13);
+  const cSlip = col(['slipting(pro)'], 15);
+  const cMoldIn = col(['mold_in(pro)'], 20);
+  const cMoldOut = col(['mold_out(pro)'], 22);
+  const cLeanIn = col(['lean_in(pro)'], 23);
+  const cLeanOut = col(['lean_out(pro)'], 26);
+  const cPacking = col(['packing(pro)', 'packing'], -1);
+  const cLine = col(['line code', 'line'], 27);
+  const cKhoTam = col(['kho _tạm', 'kho_tam', 'kho tạm'], 29);
+  const cStored = col(['stored'], 30);
+  const cFinish = col(['finish date(ppc)', 'finish date'], 31);
+  const cStatus = col(['status'], 33);
+
+  let count = 0;
+  for (let i = 0; i < rawRows.length; i++) {
+    const r = rawRows[i];
+    if (!r || !r.length) continue;
+    const rawId = cleanVal(r[cPro]).toUpperCase();
+    if (!rawId || rawId === 'PRO ORDER') continue;
+
+    const order = {
+      id: rawId,
+      so: cleanVal(r[cSo]),
+      brand: cleanVal(r[cBrand]),
+      customer: cleanVal(r[cCust]),
+      typeOrder: cleanVal(r[cType]),
+      mold: cleanVal(r[cMold]),
+      qtyOrder: parseOvnNumber(r[cQty]),
+      line: cleanVal(r[cLine]) || '--',
+      finishDate: cleanVal(r[cFinish]),
+      status: cleanVal(r[cStatus]),
+      recievedMat: r[cRecMat],
+      lam: r[cLam],
+      pre: r[cPre],
+      slipting: r[cSlip],
+      moldIn: r[cMoldIn],
+      moldOut: r[cMoldOut],
+      leanIn: r[cLeanIn],
+      leanOut: r[cLeanOut],
+      packing: cPacking >= 0 ? r[cPacking] : '',
+      khoTam: r[cKhoTam],
+      stored: r[cStored]
+    };
+    const stageInfo = detectStageLocation(order);
+    order.stageLabel = stageInfo.stageLabel;
+    order.stageTime = stageInfo.stageTime;
+    order.isDone = stageInfo.isDone;
+    order.dcBucket = classifyOrderBucket(order);
+
+    map.set(rawId, order);
+    if (rawId.startsWith('RPRO-')) map.set(rawId.substring(5), order);
+    const parts = rawId.split('-');
+    if (parts.length > 2) map.set(parts.slice(-2).join('-'), order);
+    if (order.so && !map.has(order.so.toUpperCase())) map.set(order.so.toUpperCase(), order);
+    list.push(order);
+    count++;
+  }
+  return { map, list, count };
+}
+
+function classifyOrderBucket(o) {
+  const st = cleanVal(o.status).toUpperCase();
+  if (st.includes('STORED') || st.startsWith('9.') || hasVal(o.stored)) return 'STORED';
+  if (st.includes('KHO') || st.startsWith('8.') || hasVal(o.khoTam)) return 'KHO TẠM';
+  if (st.includes('PACKING') || st.includes('LEAN_OUT') || st.includes('LEAN OUT') || st.startsWith('7.') || hasVal(o.leanOut) || hasVal(o.packing)) return 'PACKING';
+  if (st.includes('WIP IN LEAN') || st.includes('LEAN_IN') || st.includes('LEAN IN') || st.startsWith('6.') || hasVal(o.leanIn)) return 'WIP IN LEANLINE';
+  return 'KHÁC';
+}
+
+function updateOvnStatusUi() {
+  const el = document.getElementById('ovn-status-text');
+  if (el) {
+    if (appState.ordersCount > 0) {
+      el.textContent = `✓ Đã nạp ${appState.ordersCount.toLocaleString()} đơn OVN (${appState.ovnSourceLabel})`;
+    } else {
+      el.textContent = 'Chưa có dữ liệu OVN — bấm Kéo OVN Cloud hoặc Đổ Excel OVN';
+    }
+  }
+  if (typeof renderDieCutDashboard === 'function') renderDieCutDashboard();
+}
+
+function lookupOvnOrderForScan(rproRaw) {
+  const exact = cleanVal(rproRaw).toUpperCase();
+  if (!exact || !appState.ordersMap || appState.ordersMap.size === 0) return null;
+  if (appState.ordersMap.has(exact)) return appState.ordersMap.get(exact);
+  const found = lookupOrderFromQr(exact);
+  return (found && found.order) ? found.order : null;
+}
+
+// Đồng bộ lại Status / Stage / Type / Qty Order từ dữ liệu OVN mới nhất vào danh sách đã quét
+// Tuyệt đối giữ nguyên dữ liệu kiểm đếm của người dùng (SLT, Thùng, CountQty, CheckStatus, Vị trí, Leader, Note, Giờ quét)
+function refreshScansFromOvn(opts = {}) {
+  if (!appState.ordersMap || appState.ordersMap.size === 0) return 0;
+  const targetScans = Array.isArray(opts.targetScans) ? opts.targetScans : appState.scans;
+  const bumpUpdatedAt = !!opts.bumpUpdatedAt;
+  const nowIso = new Date().toISOString();
+  let changed = 0;
+
+  for (const s of targetScans) {
+    if (!s || !s.rpro) continue;
+    const order = lookupOvnOrderForScan(s.rpro);
+    if (!order) continue;
+
+    const nextStatus = order.status || order.stageLabel || s.status || '--';
+    const nextStageLabel = order.stageLabel || order.status || s.stageLabel || '--';
+    const nextStageTime = order.stageTime || '';
+    const nextType = order.typeOrder || s.typeOrder || '--';
+    const nextSo = order.so || s.so || '--';
+    const nextCust = order.customer || s.customer || '--';
+    const nextBrand = order.brand || s.brand || '--';
+    const nextMold = order.mold || s.mold || '--';
+    const nextLine = order.line || s.line || '--';
+    const nextQty = Number(order.qtyOrder) > 0 ? Number(order.qtyOrder) : (Number(s.qtyOrder) || 0);
+    const nextDiff = (Number(s.countQty) || 0) - nextQty;
+
+    const isDiff = (
+      s.status !== nextStatus ||
+      (s.stageLabel || '') !== nextStageLabel ||
+      (s.stageTime || '') !== nextStageTime ||
+      (s.typeOrder || '') !== nextType ||
+      (s.line || '') !== nextLine ||
+      Number(s.qtyOrder || 0) !== nextQty ||
+      Number(s.diff || 0) !== nextDiff ||
+      (s.so || '') !== nextSo ||
+      (s.customer || '') !== nextCust ||
+      (s.brand || '') !== nextBrand ||
+      (s.mold || '') !== nextMold
+    );
+
+    if (isDiff) {
+      s.status = nextStatus;
+      s.stageLabel = nextStageLabel;
+      s.stageTime = nextStageTime;
+      s.typeOrder = nextType;
+      s.so = nextSo;
+      s.customer = nextCust;
+      s.brand = nextBrand;
+      s.mold = nextMold;
+      s.line = nextLine;
+      s.qtyOrder = nextQty;
+      s.diff = nextDiff;
+      if (bumpUpdatedAt) s.updatedAt = nowIso;
+      changed++;
+    }
+  }
+
+  // Nếu thẻ kết quả quét đang mở trên màn hình, cập nhật luôn Status mới nhất của đơn đó
+  const resCard = document.getElementById('scan-result-card');
+  if (resCard && !resCard.hidden && appState.currentOrder && appState.currentOrder.id) {
+    const freshOrder = appState.ordersMap.get(cleanVal(appState.currentOrder.id).toUpperCase());
+    if (freshOrder) {
+      appState.currentOrder = freshOrder;
+      const stEl = document.getElementById('res-status');
+      if (stEl) {
+        stEl.textContent = freshOrder.status || freshOrder.stageLabel;
+        stEl.className = 'status-pill' + (freshOrder.isDone ? ' is-done' : '');
+      }
+      const stDet = document.getElementById('res-stage-detail');
+      if (stDet) stDet.textContent = freshOrder.stageLabel || '--';
+      const stTm = document.getElementById('res-stage-time');
+      if (stTm) stTm.textContent = freshOrder.stageTime ? `Mốc quét: ${freshOrder.stageTime}` : 'Chưa có giờ quét công đoạn';
+    }
+  }
+  return changed;
+}
+
+// ---------------- Fetch OVN Pro Schedule Read-Only from Cloudflare D1 ----------------
+async function syncOvnFromCloud(silent = false) {
+  const btn = document.getElementById('btn-sync-ovn');
+  if (btn && !silent) { btn.disabled = true; btn.textContent = '⏳ Đang kéo...'; }
+  appState.lastOvnBgCheckMs = Date.now();
+  try {
+    // Kiểm tra siêu nhẹ (~60 bytes) ở luồng nền khi đã có OVN cache trên máy
+    if (silent && appState.ovnRowUpdatedAt && appState.ordersCount >= 1000) {
+      const liteResp = await fetch(`${D1_OVN_ENDPOINT}/rest/v1/europlan_sync?id=eq.ovn_latest&select=updated_at`);
+      if (liteResp.ok) {
+        const liteArr = await liteResp.json();
+        const srvRev = liteArr && liteArr[0] && liteArr[0].updated_at;
+        if (srvRev && srvRev === appState.ovnRowUpdatedAt) {
+          return true;
+        }
+      }
+    }
+
+    const metaResp = await fetch(`${D1_OVN_ENDPOINT}/rest/v1/europlan_sync?id=eq.ovn_latest&select=updated_at,telemetry`);
+    if (!metaResp.ok) throw new Error('HTTP ' + metaResp.status);
+    const arr = await metaResp.json();
+    const row = arr && arr[0];
+    const tel = (row && row.telemetry) || {};
+    const rowUpdatedAt = (row && row.updated_at) || '';
+    const stamp = [rowUpdatedAt, tel.fileSha256, tel.ovnBatchUpdatedAt].filter(Boolean).join('|');
+
+    if (silent && stamp && stamp === appState.ovnStamp && appState.ordersCount >= 1000) {
+      return true;
+    }
+
+    const totalChunks = Number(tel.totalChunks || 0);
+    const headers = Array.isArray(tel.headers) ? tel.headers : [];
+    const rawRows = [];
+
+    if (totalChunks > 0) {
+      const chunkArr = new Array(totalChunks);
+      let cursor = 0;
+      const worker = async () => {
+        while (cursor < totalChunks) {
+          const i = cursor++;
+          const r = await fetch(`${D1_OVN_ENDPOINT}/api/ovn-chunks?chunk_idx=${i}`);
+          if (!r.ok) throw new Error('Chunk ' + i + ' HTTP ' + r.status);
+          const j = await r.json();
+          chunkArr[i] = Array.isArray(j.rows) ? j.rows : [];
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(4, totalChunks) }, worker));
+      for (const ch of chunkArr) {
+        if (Array.isArray(ch)) for (const item of ch) rawRows.push(item);
+      }
+    }
+
+    if (rawRows.length === 0) throw new Error('OVN trên D1 đang trống');
+
+    const { map, list, count } = buildOvnIndex(headers, rawRows);
+    appState.ordersMap = map;
+    appState.ordersList = list;
+    appState.ordersCount = count;
+    appState.ovnStamp = stamp;
+    appState.ovnRowUpdatedAt = rowUpdatedAt;
+    appState.ovnUpdatedAt = new Date().toLocaleString('vi-VN');
+    appState.ovnSourceLabel = 'Cloud D1 • ' + appState.ovnUpdatedAt;
+
+    const updatedScansCount = refreshScansFromOvn({ bumpUpdatedAt: true });
+    await Promise.all([
+      idbSet('ovn_cache_v1', {
+        headers,
+        rows: rawRows,
+        stamp,
+        rowUpdatedAt,
+        sourceLabel: appState.ovnSourceLabel,
+        updatedAt: appState.ovnUpdatedAt
+      }),
+      updatedScansCount > 0 ? idbSet('stockcount_scans_v1', appState.scans) : Promise.resolve(true)
+    ]);
+    if (updatedScansCount > 0) {
+      renderLogs();
+      syncStockcountRealtime(true, true);
+    }
+    updateOvnStatusUi();
+    if (!silent) {
+      const extra = updatedScansCount > 0 ? ` & cập nhật Status mới nhất cho ${updatedScansCount} dòng đã kiểm` : '';
+      showToast(`✓ Đã nạp ${count.toLocaleString()} đơn OVN Pro Schedule mới nhất${extra}!`, 'ok');
+    }
+    return true;
+  } catch (err) {
+    if (!silent) showToast('⚠️ Không kéo được OVN Cloud: ' + err.message, 'warn');
+    return false;
+  } finally {
+    if (btn && !silent) { btn.disabled = false; btn.textContent = '⟳ Kéo OVN Cloud'; }
+  }
+}
+
+// ---------------- Excel OVN Direct Import ----------------
+async function handleOvnExcelFile(file) {
+  if (!file || !window.XLSX) {
+    showToast('⚠️ Thiếu thư viện XLSX hoặc file không hợp lệ!', 'err');
+    return;
+  }
+  showToast('⏳ Đang đọc file Excel OVN Pro Schedule...', 'info');
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const targetSheetName = wb.SheetNames.find(n => n.toUpperCase().includes('OVN')) || wb.SheetNames[0];
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[targetSheetName], { header: 1, defval: '' });
+    if (!aoa || aoa.length < 2) throw new Error('Sheet không có dữ liệu!');
+
+    let hdrIdx = aoa.findIndex(row => Array.isArray(row) && row.some(c => String(c).trim().toUpperCase() === 'PRO ORDER' || String(c).trim().toUpperCase() === 'RPRO'));
+    if (hdrIdx < 0) hdrIdx = 0;
+
+    const headers = aoa[hdrIdx] || [];
+    const dataRows = aoa.slice(hdrIdx + 1);
+    const { map, list, count } = buildOvnIndex(headers, dataRows);
+    if (count === 0) throw new Error('Không tìm thấy mã PRO ORDER / RPRO hợp lệ!');
+
+    appState.ordersMap = map;
+    appState.ordersList = list;
+    appState.ordersCount = count;
+    appState.ovnStamp = 'excel-' + Date.now();
+    appState.ovnRowUpdatedAt = '';
+    appState.ovnUpdatedAt = new Date().toLocaleString('vi-VN');
+    appState.ovnSourceLabel = file.name + ' • ' + appState.ovnUpdatedAt;
+
+    const updatedScansCount = refreshScansFromOvn({ bumpUpdatedAt: true });
+    await Promise.all([
+      idbSet('ovn_cache_v1', {
+        headers,
+        rows: dataRows,
+        stamp: appState.ovnStamp,
+        rowUpdatedAt: '',
+        sourceLabel: appState.ovnSourceLabel,
+        updatedAt: appState.ovnUpdatedAt
+      }),
+      updatedScansCount > 0 ? idbSet('stockcount_scans_v1', appState.scans) : Promise.resolve(true)
+    ]);
+    if (updatedScansCount > 0) {
+      renderLogs();
+      syncStockcountRealtime(true, true);
+    }
+    updateOvnStatusUi();
+    const extra = updatedScansCount > 0 ? ` & cập nhật Status mới nhất cho ${updatedScansCount} dòng đã kiểm` : '';
+    showToast(`✓ Đã nạp ${count.toLocaleString()} đơn từ ${file.name}${extra}!`, 'ok');
+  } catch (err) {
+    showToast('❌ Lỗi đọc Excel OVN: ' + err.message, 'err');
+  }
+}
+
+// ---------------- QR Lookup Engine (< 1ms) ----------------
+function normalizeBarcodeText(v) {
+  return cleanVal(v)
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/\u00A0/g, ' ')
+    .trim();
+}
+
+function extractLookupCandidates(rawText) {
+  const raw = normalizeBarcodeText(rawText);
+  if (!raw) return [];
+  const candidates = [];
+  const up = raw.toUpperCase();
+
+  // JSON format
+  if (raw.startsWith('{') && raw.endsWith('}')) {
+    try {
+      const j = JSON.parse(raw);
+      if (j.rpro || j.proOrder || j.id) candidates.push(normalizeBarcodeText(j.rpro || j.proOrder || j.id).toUpperCase());
+      if (j.so) candidates.push(normalizeBarcodeText(j.so).toUpperCase());
+    } catch { }
+  }
+
+  // Exact RPRO pattern anywhere (also tolerate space before/inside digits like "RPRO 261118 0275")
+  const rproMatches = up.match(/RPRO-[A-Z0-9]{4,8}-[A-Z0-9]{1,8}/g);
+  if (rproMatches) candidates.push(...rproMatches);
+
+  const spacedRpro = up.match(/RPRO[\s-]+(\d{6})[\s-]+(\d{2,6})/);
+  if (spacedRpro) {
+    candidates.push(`RPRO-${spacedRpro[1]}-${spacedRpro[2]}`, `${spacedRpro[1]}-${spacedRpro[2]}`);
+  }
+
+  // Short numeric ID like 261201-0123 or spaced "261201 0123"
+  const shortMatches = up.match(/\b\d{6}-\d{2,6}\b/g);
+  if (shortMatches) {
+    for (const s of shortMatches) {
+      candidates.push('RPRO-' + s, s);
+    }
+  }
+  const spacedShort = up.match(/\b(\d{6})\s+(\d{2,6})\b/);
+  if (spacedShort) {
+    candidates.push(`RPRO-${spacedShort[1]}-${spacedShort[2]}`, `${spacedShort[1]}-${spacedShort[2]}`);
+  }
+
+  // SO pattern
+  const soMatches = up.match(/SO-\d{4,6}-\d{1,6}/g);
+  if (soMatches) candidates.push(...soMatches);
+
+  // Token split
+  const firstToken = up.split(/[\r\n|;,\s]+/)[0];
+  if (firstToken) candidates.push(firstToken);
+  candidates.push(up);
+
+  return [...new Set(candidates.filter(Boolean))];
+}
+
+function parseQrPayloadMeta(rawText) {
+  const raw = normalizeBarcodeText(rawText);
+  const up = raw.toUpperCase();
+  const parts = up.split('|').map(s => s.trim()).filter(Boolean);
+  let sltCode = '';
+  let rproCode = '';
+  let cartonLabel = '';
+  let cartonNo = 0;
+  let cartonTotal = 0;
+
+  for (const p of parts) {
+    if (!sltCode && /^SLT-[A-Z0-9-]+$/i.test(p)) sltCode = p;
+    else if (!rproCode && /^RPRO-[A-Z0-9-]+$/i.test(p)) rproCode = p;
+    else if (!cartonLabel && /^\d+\/\d+$/.test(p)) {
+      cartonLabel = p;
+      const [a, b] = p.split('/');
+      cartonNo = parseInt(a, 10) || 0;
+      cartonTotal = parseInt(b, 10) || 0;
+    }
+  }
+  if (!sltCode) {
+    const mSlt = up.match(/SLT-[A-Z0-9]{4,8}-[A-Z0-9]{1,8}/);
+    if (mSlt) sltCode = mSlt[0];
+  }
+  if (!rproCode) {
+    const mRp = up.match(/RPRO-[A-Z0-9]{4,8}-[A-Z0-9]{1,8}/);
+    if (mRp) rproCode = mRp[0];
+  }
+  if (!cartonLabel) {
+    const mC = up.match(/(?:\||\s)(\d{1,3}\/\d{1,3})(?:$|\s|\|)/);
+    if (mC) {
+      cartonLabel = mC[1];
+      const [a, b] = cartonLabel.split('/');
+      cartonNo = parseInt(a, 10) || 0;
+      cartonTotal = parseInt(b, 10) || 0;
+    }
+  }
+  return { sltCode, rproCode, cartonLabel, cartonNo, cartonTotal };
+}
+
+function searchOrdersPartial(queryRaw, limit = 12) {
+  const q = normalizeBarcodeText(queryRaw).toUpperCase().replace(/\s+/g, '');
+  if (!q || q.length < 3 || !Array.isArray(appState.ordersList) || appState.ordersList.length === 0) return [];
+  const qNoDash = q.replace(/-/g, '');
+  const exactSuffixMatches = [];
+  const substrMatches = [];
+  const fuzzyNoDashMatches = [];
+
+  for (const o of appState.ordersList) {
+    if (!o || !o.id) continue;
+    const idUp = o.id.toUpperCase();
+    const soUp = (o.so || '').toUpperCase();
+    const idNoDash = idUp.replace(/-/g, '');
+    if (idUp === q || soUp === q) return [o];
+    if (idUp.endsWith('-' + q) || idUp.endsWith(q) || soUp.endsWith('-' + q)) {
+      exactSuffixMatches.push(o);
+    } else if (idUp.includes(q) || soUp.includes(q)) {
+      substrMatches.push(o);
+    } else if (qNoDash.length >= 4 && (idNoDash.endsWith(qNoDash) || idNoDash.includes(qNoDash))) {
+      fuzzyNoDashMatches.push(o);
+    }
+  }
+  return [...exactSuffixMatches, ...substrMatches, ...fuzzyNoDashMatches].slice(0, limit);
+}
+
+function renderManualMatchList(matches, queryLabel = '') {
+  const box = document.getElementById('manual-match-list');
+  if (!box) return;
+  if (!Array.isArray(matches) || matches.length === 0) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="manual-match-head">🔎 Chọn đơn khớp ${queryLabel ? `"${escHtml(queryLabel)}" ` : ''}(${matches.length}${matches.length >= 12 ? '+' : ''} kết quả):</div>
+    ${matches.map(o => `
+      <button type="button" class="manual-match-item" data-pick-rpro="${escHtml(o.id)}">
+        <span><b class="mono" style="color:#38bdf8;">${escHtml(o.id)}</b> • <span>${escHtml(o.typeOrder || '--')}</span> • <b class="mono">${Number(o.qtyOrder || 0).toLocaleString()}</b> prs</span>
+        <span style="color:#fde047; font-weight:800;">${escHtml(o.status || o.stageLabel || '--')} • Line ${escHtml(o.line || '--')}</span>
+      </button>
+    `).join('')}
+  `;
+  box.querySelectorAll('[data-pick-rpro]').forEach(btn => {
+    btn.onclick = () => {
+      const mInp = document.getElementById('manual-qr-input');
+      if (mInp) mInp.value = '';
+      box.hidden = true;
+      box.innerHTML = '';
+      processScannedText(btn.dataset.pickRpro);
+    };
+  });
+}
+
+function lookupOrderFromQr(rawText) {
+  const normRaw = normalizeBarcodeText(rawText);
+  const meta = parseQrPayloadMeta(normRaw);
+  const cands = extractLookupCandidates(normRaw);
+  if (meta.rproCode && !cands.includes(meta.rproCode)) cands.unshift(meta.rproCode);
+  for (const c of cands) {
+    const found = appState.ordersMap.get(c);
+    if (found) return { order: found, token: c, meta, matches: [found] };
+  }
+  // Fallback tìm gần đúng / theo đuôi mã (VD: "0275", "1118-0275", "RPRO 261118 0275")
+  const searchTok = meta.rproCode || normRaw;
+  if (!meta.sltCode && !meta.cartonLabel && searchTok && !searchTok.includes('|')) {
+    const matches = searchOrdersPartial(searchTok, 12);
+    if (matches.length === 1) {
+      return { order: matches[0], token: matches[0].id, meta, matches };
+    }
+    if (matches.length > 1) {
+      return { order: null, token: searchTok, meta, matches };
+    }
+  }
+  return { order: null, token: meta.rproCode || cands[0] || normRaw, meta, matches: [] };
+}
+
+function nowFormatted() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function parseCartonFraction(label) {
+  const m = cleanVal(label).match(/(\d+)\s*\/\s*(\d+)/);
+  if (!m) return { checked: 0, total: 0 };
+  return { checked: parseInt(m[1], 10) || 0, total: parseInt(m[2], 10) || 0 };
+}
+
+function analyzeOrderDuplicates(orderId, locVal, meta = {}) {
+  const existing = appState.scans.filter(s => s.rpro === orderId);
+  const locUpper = cleanVal(locVal).toUpperCase();
+  const sltUpper = cleanVal(meta?.sltCode).toUpperCase();
+
+  const matchesSlt = (s) => !sltUpper || !s.sltCode || cleanVal(s.sltCode).toUpperCase() === sltUpper;
+  const matching = existing.filter(matchesSlt);
+
+  let fullAlready = matching.find(s => {
+    if (s.isFullCarton || /FULL/i.test(s.cartonLabel || '')) return true;
+    const p = parseCartonFraction(s.cartonLabel);
+    const t = Number(s.cartonsTotal) || p.total;
+    const c = Number(s.cartonsChecked) || p.checked;
+    return (t > 0 && c >= t && (s.checkStatus === 'ĐỦ' || !s.checkStatus) && !/^\d+\/\d+$/.test(cleanVal(s.cartonLabel)));
+  }) || null;
+
+  // Also detect cumulative full via individual carton scans (1/11, 2/11 ... 11/11)
+  const scannedSingleCartons = new Set();
+  let knownTotal = Number(meta?.cartonTotal) || 0;
+  for (const s of matching) {
+    const lbl = cleanVal(s.cartonLabel);
+    const p = parseCartonFraction(lbl);
+    if (p.total > knownTotal) knownTotal = p.total;
+    if (Number(s.cartonsTotal) > knownTotal) knownTotal = Number(s.cartonsTotal);
+    if (/^\d+\/\d+$/.test(lbl)) scannedSingleCartons.add(lbl);
+  }
+  if (!fullAlready && knownTotal > 0 && scannedSingleCartons.size >= knownTotal) {
+    fullAlready = matching[0] || null;
+  }
+
+  const dupCarton = meta?.cartonLabel
+    ? matching.find(s => s.cartonLabel === meta.cartonLabel || s.cartonLabel.replace(/\s*\(FULL\)/i, '') === meta.cartonLabel)
+    : null;
+  const sameLocDup = locUpper
+    ? existing.find(s => cleanVal(s.location).toUpperCase() === locUpper)
+    : null;
+
+  return { existing, fullAlready, dupCarton, sameLocDup, knownTotal, scannedCount: scannedSingleCartons.size };
+}
+
+function formatPrevScanSummaryHtml(ref) {
+  if (!ref) return '';
+  const chk = inferCheckStatus(ref);
+  const chkBadge = chk === 'ĐỦ'
+    ? '<span style="color:#34d399;">✓ ĐỦ</span>'
+    : '<span style="color:#fb7185;">✕ KHÔNG ĐỦ</span>';
+  const cartonPart = ref.cartonLabel ? ` • 📦 Thùng: <b>${escHtml(ref.cartonLabel)}</b>` : '';
+  const notePart = ref.note ? ` • 📝 Ghi chú: <span style="color:#fde68a;">${escHtml(ref.note)}</span>` : '';
+  const editPart = ref.editedAt ? ` • <span style="color:#fbbf24;">✏️ Sửa gần nhất: ${escHtml(ref.editedAt)}</span>` : '';
+  return `<div class="dup-prev-box">📍 Vị trí: <b>${escHtml(ref.location || '--')}</b> • 👤 Leader: <b>${escHtml(ref.leader || '--')}</b> • ${chkBadge} • SL đếm: <b class="mono">${Number(ref.countQty || 0).toLocaleString()}</b>${cartonPart}${notePart}<br><span class="mono" style="font-size:11px; color:#94a3b8;">🕒 Quét lúc: ${escHtml(formatScanTime(ref))}${editPart}</span></div>`;
+}
+
+function enterDupEditMode(order, refScan, meta = {}) {
+  if (!order || !refScan) return;
+  appState.editingDupScanId = refScan.id;
+
+  const locVal = cleanVal(refScan.location) !== '--' ? cleanVal(refScan.location) : appState.location;
+  const leaderVal = cleanVal(refScan.leader) !== '--' ? cleanVal(refScan.leader) : appState.leader;
+
+  const clSel = document.getElementById('confirm-location-select');
+  const clInp = document.getElementById('confirm-location');
+  if (clSel && clInp) populateComboSelect(clSel, clInp, appState.customLocations, locVal || '', '-- Chọn Khu Vực (Bắt buộc) * --', '+ Nhập khu vực khác...');
+  const ldSel = document.getElementById('confirm-leader-select');
+  const ldInp = document.getElementById('confirm-leader');
+  if (ldSel && ldInp) populateComboSelect(ldSel, ldInp, appState.customLeaders, leaderVal || '', '-- Chọn Leader (Bắt buộc) * --', '+ Nhập tên Leader khác...');
+
+  const locLabelEl = document.getElementById('res-check-loc-label');
+  if (locLabelEl) locLabelEl.textContent = (locVal || 'KHU VỰC').toUpperCase();
+
+  const qtyEl = document.getElementById('confirm-count-qty');
+  if (qtyEl) qtyEl.value = String(refScan.countQty ?? order.qtyOrder ?? 0);
+
+  const parsedFrac = parseCartonFraction(refScan.cartonLabel);
+  const cChecked = Number(refScan.cartonsChecked) || parsedFrac.checked || Number(meta?.cartonNo) || 0;
+  const cTotal = Number(refScan.cartonsTotal) || parsedFrac.total || Number(meta?.cartonTotal) || 0;
+  const cEl = document.getElementById('confirm-cartons-checked');
+  const tEl = document.getElementById('confirm-cartons-total');
+  if (cEl) cEl.value = cChecked > 0 ? String(cChecked) : '';
+  if (tEl) tEl.value = cTotal > 0 ? String(cTotal) : '';
+  updateFullCartonControlsUi();
+
+  setConfirmCheckStatus(inferCheckStatus(refScan));
+  if (qtyEl) qtyEl.value = String(refScan.countQty ?? order.qtyOrder ?? 0);
+  const noteEl = document.getElementById('confirm-note');
+  if (noteEl) noteEl.value = refScan.note || '';
+
+  const saveBtn = document.getElementById('btn-save-scan');
+  const saveNextBtn = document.getElementById('btn-save-next');
+  const fullBtn = document.getElementById('btn-full-cartons');
+  if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '✓ LƯU CẬP NHẬT ĐƠN ĐÃ SỬA'; }
+  if (saveNextBtn) { saveNextBtn.disabled = false; saveNextBtn.textContent = '📷 LƯU SỬA & QUÉT TIẾP'; }
+  if (fullBtn) fullBtn.disabled = false;
+  if (cEl) cEl.disabled = false;
+  if (tEl) tEl.disabled = false;
+
+  const banner = document.getElementById('dup-alert-banner');
+  if (banner) {
+    banner.className = 'dup-alert-banner is-info';
+    banner.hidden = false;
+    banner.innerHTML = `
+      <div>✏️ <b>ĐANG CẬP NHẬT ĐƠN ${escHtml(order.id)}</b> — Bạn có thể sửa bất kỳ thông tin nào bên dưới.</div>
+      <div style="font-size:11.5px; color:#bae6fd; margin-top:3px;">Thông tin đã lưu trước đó (giờ quét gốc <span class="mono">${escHtml(formatScanTime(refScan))}</span>) vẫn được giữ nguyên và sẽ ghi thêm <b>1 dòng thời gian sửa mới nhất</b>.</div>
+      ${formatPrevScanSummaryHtml(refScan)}
+    `;
+  }
+}
+
+function renderDupAlertBanner(order, locVal, meta = {}) {
+  const banner = document.getElementById('dup-alert-banner');
+  if (!banner || !order) return;
+  const { existing, fullAlready, dupCarton, sameLocDup, knownTotal, scannedCount } = analyzeOrderDuplicates(order.id, locVal, meta);
+
+  if (existing.length === 0) {
+    banner.hidden = true;
+    banner.textContent = '';
+    return;
+  }
+
+  const refScan = dupCarton || fullAlready || sameLocDup || existing[0];
+  let headHtml = '';
+  let cls = 'dup-alert-banner is-info';
+
+  if (fullAlready) {
+    cls = 'dup-alert-banner is-warn';
+    headHtml = `⚠️ <b>TRÙNG RPRO / ĐÃ KIỂM ĐỦ FULL THÙNG</b> (${escHtml(order.id)}) — Đã có dữ liệu kiểm trước đó!`;
+  } else if (dupCarton) {
+    cls = 'dup-alert-banner is-warn';
+    const remTxt = knownTotal > 0 ? ` (Đã kiểm ${scannedCount}/${knownTotal} thùng)` : '';
+    headHtml = `⚠️ <b>TRÙNG THÙNG ${escHtml(meta.cartonLabel)}</b> (${escHtml(order.id)})${escHtml(remTxt)} — Thùng này đã được kiểm trước đó!`;
+  } else if (knownTotal > 0 && scannedCount > 0 && scannedCount < knownTotal) {
+    cls = 'dup-alert-banner is-info';
+    headHtml = `📦 Đơn <b>${escHtml(order.id)}</b> chưa đủ thùng (đã có <b>${scannedCount}/${knownTotal}</b> thùng) — Được phép quét thêm thùng mới hoặc sửa phiếu cũ!`;
+  } else if (sameLocDup) {
+    cls = 'dup-alert-banner is-warn';
+    headHtml = `⚠️ <b>TRÙNG MÃ ĐÃ KIỂM TẠI ${escHtml(sameLocDup.location)}</b> (${escHtml(order.id)}) — Đơn này đã được quét trước đó!`;
+  } else {
+    const locsTxt = [...new Set(existing.map(x => `${x.location} (${x.checkStatus || 'ĐỦ'} • ${x.leader || '--'})`))].slice(0, 4).join(' | ');
+    cls = 'dup-alert-banner is-info';
+    headHtml = `ℹ️ Đơn <b>${escHtml(order.id)}</b> đã có máy khác kiểm tại: <b>${escHtml(locsTxt)}</b>`;
+  }
+
+  banner.className = cls;
+  banner.innerHTML = `
+    <div>${headHtml}</div>
+    ${formatPrevScanSummaryHtml(refScan)}
+    <div class="dup-question-row">
+      <span class="dup-question-txt">💬 Bạn có muốn cập nhật / chỉnh sửa lại thông tin đơn này không?</span>
+      <div class="dup-actions">
+        <button type="button" class="btn btn-amber btn-sm" id="btn-enable-dup-edit">✏️ Có, Chỉnh Sửa Đơn Này</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-dup-keep">👀 Giữ Nguyên</button>
+      </div>
+    </div>
+  `;
+  banner.hidden = false;
+
+  const editBtn = document.getElementById('btn-enable-dup-edit');
+  if (editBtn) {
+    editBtn.onclick = () => enterDupEditMode(order, refScan, meta);
+  }
+  const dismissBtn = document.getElementById('btn-dismiss-dup-keep');
+  if (dismissBtn) {
+    dismissBtn.onclick = () => {
+      appState.editingDupScanId = null;
+      appState.currentOrder = null;
+      appState.currentQrMeta = null;
+      document.getElementById('scan-result-card').hidden = true;
+      banner.hidden = true;
+      banner.innerHTML = '';
+      showToast('✓ Đã giữ nguyên dữ liệu đã kiểm trước đó!', 'info');
+    };
+  }
+}
+
+function resolveCleanRequired(raw, extraRejectRegex = null) {
+  const s = cleanVal(raw);
+  if (!s || s === '--' || s === '__OTHER__') return '';
+  if (extraRejectRegex && extraRejectRegex.test(s)) return '';
+  return s;
+}
+
+function resolveCleanLeader(raw) {
+  return resolveCleanRequired(raw, /^chưa chọn leader$/i);
+}
+
+function resolveCleanLocation(raw) {
+  return resolveCleanRequired(raw, /^chưa chọn khu vực$/i);
+}
+
+async function processScannedText(rawText) {
+  const topLocSelVal = cleanVal(document.getElementById('location-select')?.value);
+  const topLeaderSelVal = cleanVal(document.getElementById('leader-select')?.value);
+  const leaderVal = topLeaderSelVal === '__OTHER__'
+    ? resolveCleanLeader(document.getElementById('leader-input')?.value)
+    : (resolveCleanLeader(document.getElementById('leader-input')?.value)
+      || resolveCleanLeader(topLeaderSelVal)
+      || resolveCleanLeader(appState.leader));
+  const locVal = topLocSelVal === '__OTHER__'
+    ? resolveCleanLocation(document.getElementById('location-input')?.value)
+    : (resolveCleanLocation(document.getElementById('location-input')?.value)
+      || resolveCleanLocation(topLocSelVal)
+      || resolveCleanLocation(appState.location));
+  if (leaderVal) saveLeaderPreference(leaderVal);
+  if (locVal) saveLocationPreference(locVal);
+
+  if (appState.ordersCount === 0 && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+    await syncOvnFromCloud(true);
+  }
+
+  const { order, token, meta, matches } = lookupOrderFromQr(rawText);
+  if (!order) {
+    if (matches && matches.length > 1) {
+      renderManualMatchList(matches, token);
+      showToast(`🔎 Tìm thấy ${matches.length} đơn khớp "${token}" — chọn đơn bên dưới!`, 'info');
+      return false;
+    }
+    renderManualMatchList([]);
+    playBeep(false);
+    const emptyHint = appState.ordersCount === 0 ? ' (Chưa nạp OVN — bấm Kéo OVN Cloud!)' : '';
+    showToast(`❌ Không thấy mã [${token}] trong OVN Pro Schedule${emptyHint}!`, 'err');
+    return false;
+  }
+  renderManualMatchList([]);
+
+  // Kéo nhanh dữ liệu mới nhất từ các điện thoại khác (<800ms) trước khi check trùng
+  if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+    if (Date.now() - (appState.lastRealtimePullMs || 0) > 2500) {
+      await Promise.race([
+        syncStockcountRealtime(false, true, true),
+        new Promise(r => setTimeout(r, 800))
+      ]);
+    }
+  }
+
+  const { fullAlready, dupCarton, sameLocDup } = analyzeOrderDuplicates(order.id, locVal, meta);
+  const blockDupWarn = !!(fullAlready || dupCarton || (sameLocDup && !meta?.cartonLabel));
+
+  playBeep(!blockDupWarn);
+  appState.currentOrder = order;
+  appState.currentQrMeta = meta || {};
+  appState.lastScanRaw = normalizeBarcodeText(rawText);
+  appState.editingDupScanId = null;
+
+  // Khi đơn RPRO đã kiểm đủ FULL thùng trước đó -> hiển thị thông tin cũ + hỏi người dùng có muốn chỉnh sửa không
+  if (fullAlready) {
+    playBeep(false);
+    showToast(`⛔ ĐƠN ${order.id} ĐÃ KIỂM ĐỦ FULL THÙNG (${fullAlready.cartonLabel || 'FULL'}) — Bấm "Chỉnh Sửa" nếu muốn cập nhật lại!`, 'warn');
+    renderResultCard(order, locVal, leaderVal, meta);
+    const card = document.getElementById('scan-result-card');
+    if (card && appState.scanMode !== 'auto') card.scrollIntoView({ behavior: 'auto', block: 'start' });
+    return;
+  }
+
+  if (appState.scanMode === 'auto') {
+    if (!locVal || !leaderVal) {
+      playBeep(false);
+      const missingMsg = !locVal && !leaderVal
+        ? '⚠️ Bắt buộc chọn Vị trí & Leader xác nhận trước khi lưu!'
+        : (!locVal ? '⚠️ Bắt buộc chọn hoặc nhập Vị trí trước khi lưu!' : '⚠️ Bắt buộc chọn hoặc nhập tên Leader trước khi lưu!');
+      showToast(missingMsg, 'err');
+      renderResultCard(order, locVal, leaderVal, meta);
+      const targetId = !locVal ? 'location' : 'leader';
+      const fSel = document.getElementById(`${targetId}-select`);
+      const fInp = document.getElementById(`${targetId}-input`);
+      if (fInp && !fInp.hidden) fInp.focus();
+      else if (fSel) fSel.focus();
+      return;
+    }
+
+    const blockEnabled = !!document.getElementById('block-dup-auto')?.checked;
+    if (blockEnabled && blockDupWarn) {
+      const ref = dupCarton || sameLocDup;
+      const reason = dupCarton
+        ? `⚠️ BỎ QUA TRÙNG THÙNG ${meta.cartonLabel}`
+        : `⚠️ BỎ QUA TRÙNG KHU ${locVal}`;
+      showToast(`${reason}: ${order.id} đã được ${ref.leader || '--'} quét lúc ${ref.scannedAt}!`, 'warn');
+      renderResultCard(order, locVal, leaderVal, meta);
+      return;
+    }
+
+    await recordStockcountScan(order, order.qtyOrder, locVal, leaderVal, '', rawText, meta, 'ĐỦ');
+    const cTxt = meta?.cartonLabel ? ` | Thùng ${meta.cartonLabel}` : '';
+    const dupTxt = blockDupWarn ? ' ⚠️ ĐÃ QUÉT TRƯỚC ĐÓ!' : '';
+    showToast(`⚡ Đã lưu (ĐỦ)${dupTxt}: ${order.id}${cTxt} | Order: ${order.qtyOrder.toLocaleString()} | ${order.stageLabel}`, blockDupWarn ? 'warn' : 'ok');
+    renderResultCard(order, locVal, leaderVal, meta);
+    return;
+  }
+
+  if (dupCarton) {
+    showToast(`⚠️ TRÙNG THÙNG ${meta.cartonLabel} (${order.id})! Đã được ${dupCarton.leader || '--'} quét lúc ${dupCarton.scannedAt}!`, 'warn');
+  } else if (sameLocDup && !meta?.cartonLabel) {
+    showToast(`⚠️ ${order.id} đã được quét tại ${sameLocDup.location} bởi ${sameLocDup.leader || '--'}!`, 'warn');
+  }
+  renderResultCard(order, locVal, leaderVal, meta);
+  const card = document.getElementById('scan-result-card');
+  if (card) card.scrollIntoView({ behavior: 'auto', block: 'start' });
+}
+
+function setConfirmCheckStatus(status) {
+  const norm = String(status || '').toUpperCase().includes('KHÔNG') ? 'KHÔNG ĐỦ' : 'ĐỦ';
+  appState.confirmCheckStatus = norm;
+  document.querySelectorAll('#check-status-group .check-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.checkStatus === norm);
+  });
+  const qtyEl = document.getElementById('confirm-count-qty');
+  if (norm === 'ĐỦ' && appState.currentOrder && qtyEl) {
+    qtyEl.value = String(appState.currentOrder.qtyOrder || 0);
+  }
+}
+
+function formatCartonLabel(checked, total, isFullFlag = false) {
+  const c = parseInt(checked, 10) || 0;
+  const t = parseInt(total, 10) || 0;
+  if (t > 0 && (isFullFlag || c >= t)) return `${c || t}/${t} (FULL)`;
+  if (t > 0 && c > 0) return `${c}/${t}`;
+  if (c > 0) return `${c} thùng`;
+  return '';
+}
+
+function updateFullCartonControlsUi(hintOverride = '') {
+  const cEl = document.getElementById('confirm-cartons-checked');
+  const tEl = document.getElementById('confirm-cartons-total');
+  const btn = document.getElementById('btn-full-cartons');
+  const hintEl = document.getElementById('res-carton-progress-hint');
+  const c = parseInt(cEl?.value, 10) || 0;
+  const t = parseInt(tEl?.value, 10) || 0;
+
+  if (btn) {
+    btn.textContent = t > 0 ? `✓ Kiểm Full ${t}/${t} Thùng` : '✓ Kiểm Full Thùng';
+  }
+  if (hintEl) {
+    if (hintOverride) {
+      hintEl.textContent = hintOverride;
+    } else if (t > 0 && c >= t) {
+      hintEl.textContent = `✓ Đã kiểm đủ ${c}/${t} thùng (FULL)`;
+    } else if (t > 0 && c > 0) {
+      hintEl.textContent = `⚠️ Mới kiểm ${c}/${t} thùng (thiếu ${t - c} thùng)`;
+    } else if (t > 0) {
+      hintEl.textContent = `Tổng ${t} thùng — nhập số đã kiểm hoặc bấm Full`;
+    } else {
+      hintEl.textContent = 'Nhập số thùng thực tế (nếu có)';
+    }
+  }
+}
+
+function renderResultCard(order, locVal, leaderVal, meta = {}) {
+  const card = document.getElementById('scan-result-card');
+  if (!card || !order) return;
+  card.hidden = false;
+
+  document.getElementById('res-rpro').textContent = order.id;
+  const typeEl = document.getElementById('res-type-order');
+  if (typeEl) typeEl.textContent = order.typeOrder || 'PRO';
+
+  const stEl = document.getElementById('res-status');
+  stEl.textContent = order.status || order.stageLabel;
+  stEl.className = 'status-pill' + (order.isDone ? ' is-done' : '');
+
+  document.getElementById('res-line').textContent = 'Line ' + (order.line || '--');
+
+  const scannedCartons = new Set(
+    appState.scans
+      .filter(s => s.rpro === order.id && s.cartonLabel && (!meta?.sltCode || !s.sltCode || s.sltCode === meta.sltCode))
+      .map(s => s.cartonLabel)
+  );
+  if (meta?.cartonLabel) scannedCartons.add(meta.cartonLabel);
+
+  const totalCartons = Number(meta?.cartonTotal) || 0;
+  const checkedFromScan = meta?.cartonLabel ? scannedCartons.size : 0;
+
+  const cartonEl = document.getElementById('res-carton');
+  if (cartonEl) {
+    if (meta && (meta.cartonLabel || meta.sltCode)) {
+      const progTxt = totalCartons > 0 ? ` (Đã kiểm ${scannedCartons.size}/${totalCartons})` : '';
+      cartonEl.textContent = [meta.sltCode, meta.cartonLabel ? `Thùng ${meta.cartonLabel}${progTxt}` : ''].filter(Boolean).join(' • ');
+      cartonEl.hidden = false;
+    } else {
+      cartonEl.hidden = true;
+    }
+  }
+
+  const cEl = document.getElementById('confirm-cartons-checked');
+  const tEl = document.getElementById('confirm-cartons-total');
+  if (cEl) cEl.value = checkedFromScan > 0 ? String(checkedFromScan) : '';
+  if (tEl) tEl.value = totalCartons > 0 ? String(totalCartons) : '';
+  const initialHint = meta?.cartonLabel
+    ? `Vừa quét thùng ${meta.cartonLabel} • Đã scan ${scannedCartons.size}/${totalCartons || '?'}`
+    : '';
+  updateFullCartonControlsUi(initialHint);
+
+  document.getElementById('res-meta').textContent =
+    `SO: ${order.so || '--'} • Mold: ${order.mold || '--'} • ${order.brand || '--'} • ${order.customer || '--'} • Finish PPC: ${order.finishDate || '--'}`;
+
+  document.getElementById('res-qty-order').textContent = (Number(order.qtyOrder) || 0).toLocaleString();
+  document.getElementById('res-stage-detail').textContent = order.stageLabel || '--';
+  document.getElementById('res-stage-time').textContent = order.stageTime ? `Mốc quét: ${order.stageTime}` : 'Chưa có giờ quét công đoạn';
+
+  const locLabelEl = document.getElementById('res-check-loc-label');
+  if (locLabelEl) locLabelEl.textContent = (locVal || 'KHU VỰC').toUpperCase();
+
+  setConfirmCheckStatus('ĐỦ');
+  document.getElementById('confirm-count-qty').value = String(order.qtyOrder || 0);
+  document.getElementById('confirm-location').value = locVal || '';
+  document.getElementById('confirm-leader').value = leaderVal || '';
+  const clSel = document.getElementById('confirm-location-select');
+  const clInp = document.getElementById('confirm-location');
+  if (clSel && clInp) populateComboSelect(clSel, clInp, appState.customLocations, locVal || '', '-- Chọn Khu Vực (Bắt buộc) * --', '+ Nhập khu vực khác...');
+  const ldSel = document.getElementById('confirm-leader-select');
+  const ldInp = document.getElementById('confirm-leader');
+  if (ldSel && ldInp) populateComboSelect(ldSel, ldInp, appState.customLeaders, leaderVal || '', '-- Chọn Leader (Bắt buộc) * --', '+ Nhập tên Leader khác...');
+  const npSel = document.getElementById('note-preset-select');
+  if (npSel) npSel.value = '';
+  document.getElementById('confirm-note').value = '';
+  renderDupAlertBanner(order, locVal, meta);
+
+  // Lock/Unlock regular Save when order is FULL cartons checked (unlocks when clicking "Có, Chỉnh Sửa Đơn Này")
+  const { fullAlready } = analyzeOrderDuplicates(order.id, locVal, meta);
+  const saveBtn = document.getElementById('btn-save-scan');
+  const saveNextBtn = document.getElementById('btn-save-next');
+  const fullBtn = document.getElementById('btn-full-cartons');
+  const cIn = document.getElementById('confirm-cartons-checked');
+  const tIn = document.getElementById('confirm-cartons-total');
+  const isLocked = !!fullAlready;
+  if (saveBtn) {
+    saveBtn.disabled = isLocked;
+    saveBtn.textContent = isLocked
+      ? '🔒 ĐÃ KIỂM ĐỦ FULL THÙNG — BẤM "CHỈNH SỬA" Ở TRÊN ĐỂ ĐỔI'
+      : '✓ XÁC NHẬN LƯU DÒNG KIỂM';
+  }
+  if (saveNextBtn) {
+    saveNextBtn.disabled = isLocked;
+    saveNextBtn.textContent = '📷 LƯU & QUÉT TIẾP';
+  }
+  if (fullBtn) fullBtn.disabled = isLocked;
+  if (cIn) cIn.disabled = isLocked;
+  if (tIn) tIn.disabled = isLocked;
+}
+
+async function recordStockcountScan(order, countQty, loc, leader, note, rawQr, meta = {}, explicitCheckStatus = '') {
+  const qtyOrder = Number(order.qtyOrder) || 0;
+  const qtyNum = Number(countQty);
+  const safeCount = isNaN(qtyNum) ? 0 : qtyNum;
+  const diff = safeCount - qtyOrder;
+  const checkStatus = explicitCheckStatus
+    ? (String(explicitCheckStatus).toUpperCase().includes('KHÔNG') ? 'KHÔNG ĐỦ' : 'ĐỦ')
+    : (diff < 0 ? 'KHÔNG ĐỦ' : 'ĐỦ');
+
+  const nowIso = new Date().toISOString();
+  const cChecked = Number(meta?.cartonsChecked) || 0;
+  const cTotal = Number(meta?.cartonsTotal) || Number(meta?.cartonTotal) || 0;
+  const cartonLbl = cleanVal(meta?.cartonLabel) || formatCartonLabel(cChecked, cTotal, !!meta?.isFullCarton);
+
+  const entry = {
+    id: 'SC-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    rpro: order.id,
+    typeOrder: order.typeOrder || '--',
+    sltCode: (meta && meta.sltCode) || '',
+    cartonLabel: cartonLbl,
+    cartonsChecked: cChecked,
+    cartonsTotal: cTotal,
+    isFullCarton: !!(meta?.isFullCarton || (cTotal > 0 && cChecked >= cTotal)),
+    so: order.so || '--',
+    customer: order.customer || '--',
+    brand: order.brand || '--',
+    mold: order.mold || '--',
+    line: order.line || '--',
+    status: order.status || order.stageLabel || '--',
+    stageLabel: order.stageLabel || order.status || '--',
+    stageTime: order.stageTime || '',
+    qtyOrder,
+    countQty: safeCount,
+    diff,
+    checkStatus,
+    location: cleanVal(loc) || '--',
+    leader: cleanVal(leader) || '--',
+    scannedAt: nowFormatted(),
+    scannedIso: nowIso,
+    updatedAt: nowIso,
+    note: cleanVal(note),
+    rawQr: cleanVal(rawQr)
+  };
+
+  appState.scans.unshift(entry);
+  await idbSet('stockcount_scans_v1', appState.scans);
+  renderLogs();
+  syncStockcountRealtime(true, true);
+  return entry;
+}
+
+// ---------------- Camera Scanner ----------------
+async function toggleCamera() {
+  const btn = document.getElementById('btn-toggle-camera');
+  const vp = document.getElementById('camera-viewport');
+
+  if (appState.isScanning) {
+    try {
+      if (appState.html5Qr && appState.html5Qr.isScanning) await appState.html5Qr.stop();
+    } catch { }
+    appState.isScanning = false;
+    if (vp) vp.hidden = true;
+    if (btn) {
+      btn.textContent = '📷 BẬT CAMERA QUÉT QR NGAY';
+      btn.classList.remove('is-scanning');
+    }
+    return;
+  }
+
+  if (!window.Html5Qrcode) {
+    showToast('⚠️ Trình duyệt chưa tải được thư viện Camera QR (Html5Qrcode)!', 'err');
+    return;
+  }
+
+  if (vp) vp.hidden = false;
+  if (!appState.html5Qr) appState.html5Qr = new Html5Qrcode('qr-reader');
+
+  let cooldownMap = new Map();
+  const minEdge = Math.min(window.innerWidth || 360, window.innerHeight || 640);
+  const boxSize = Math.max(200, Math.min(280, Math.floor(minEdge * 0.68)));
+
+  try {
+    await appState.html5Qr.start(
+      { facingMode: 'environment' },
+      {
+        fps: 18,
+        qrbox: { width: boxSize, height: boxSize },
+        aspectRatio: 1.0,
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+      },
+      async (decoded) => {
+        const now = Date.now();
+        const prev = cooldownMap.get(decoded) || 0;
+        if (now - prev < 1800) return; // chống quét trùng 1 tem trong 1.8 giây
+        cooldownMap.set(decoded, now);
+
+        await processScannedText(decoded);
+        if (appState.scanMode !== 'auto') {
+          await toggleCamera(); // tạm dừng chờ bấm Lưu hoặc bấm Lưu & Quét Tiếp
+        }
+      },
+      () => { }
+    );
+    appState.isScanning = true;
+    if (btn) {
+      btn.textContent = '⏹ TẮT CAMERA';
+      btn.classList.add('is-scanning');
+    }
+  } catch (err) {
+    if (vp) vp.hidden = true;
+    const msg = !window.isSecureContext
+      ? '⚠️ Camera điện thoại cần mở qua HTTPS (hoặc gõ/bắn súng mã RPRO vào ô bên dưới)!'
+      : '❌ Không mở được camera! Kiểm tra quyền Camera trên điện thoại.';
+    showToast(msg, 'err');
+  }
+}
+
+// ---------------- Render UI Dropdowns & Log Table ----------------
+function saveLeaderPreference(val) {
+  const clean = cleanVal(val);
+  if (!clean || clean === '--') return;
+  appState.leader = clean;
+  localStorage.setItem('sc_leader', clean);
+  if (!appState.customLeaders.some(x => x.toUpperCase() === clean.toUpperCase())) {
+    appState.customLeaders = [...appState.customLeaders, clean].slice(0, 20);
+    localStorage.setItem('sc_leaders_list', JSON.stringify(appState.customLeaders));
+  }
+  renderSetupChips();
+}
+
+function sanitizeLocationsList(arr) {
+  const out = [];
+  const seen = new Set();
+  for (const raw of (Array.isArray(arr) ? arr : [])) {
+    const clean = cleanVal(raw).replace(/\s+/g, ' ');
+    if (!clean || clean === '--' || clean === '__OTHER__') continue;
+    const key = clean.toUpperCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+  }
+  return out.length > 0 ? out.slice(0, 30) : [...DEFAULT_LOCATIONS];
+}
+
+function refreshAllLocationDropdowns() {
+  renderSetupChips();
+  const clSel = document.getElementById('confirm-location-select');
+  const clInp = document.getElementById('confirm-location');
+  if (clSel && clInp) {
+    const curVal = cleanVal(clInp.value) || cleanVal(clSel.value) || appState.location;
+    populateComboSelect(clSel, clInp, appState.customLocations, curVal === '__OTHER__' ? '' : curVal, '-- Chọn Khu Vực (Bắt buộc) * --', '+ Nhập khu vực khác...');
+  }
+}
+
+function saveLocationsList(nextList, selectVal = '', pushCloud = true) {
+  appState.customLocations = sanitizeLocationsList(nextList);
+  appState.locationsUpdatedAt = new Date().toISOString();
+  localStorage.setItem('sc_locations_list', JSON.stringify(appState.customLocations));
+  localStorage.setItem('sc_locations_updated_at', appState.locationsUpdatedAt);
+  if (selectVal) {
+    appState.location = cleanVal(selectVal);
+    localStorage.setItem('sc_location', appState.location);
+  }
+  refreshAllLocationDropdowns();
+  if (pushCloud) {
+    appState.pendingCloudPush = true;
+    syncStockcountRealtime(true, true);
+  }
+}
+
+function saveLocationPreference(val) {
+  const clean = cleanVal(val);
+  if (!clean || clean === '--') return;
+  appState.location = clean;
+  localStorage.setItem('sc_location', clean);
+  if (!appState.customLocations.some(x => x.toUpperCase() === clean.toUpperCase())) {
+    saveLocationsList([...appState.customLocations, clean], clean, true);
+    return;
+  }
+  refreshAllLocationDropdowns();
+}
+
+function populateComboSelect(selectEl, inputEl, items, currentVal, emptyLabel, otherLabel) {
+  if (!selectEl) return;
+  const curClean = cleanVal(currentVal);
+  const opts = [];
+  if (emptyLabel) opts.push(`<option value="">${escHtml(emptyLabel)}</option>`);
+  let matched = '';
+  for (const item of items) {
+    if (curClean && item.toUpperCase() === curClean.toUpperCase()) matched = item;
+    opts.push(`<option value="${escHtml(item)}">${escHtml(item)}</option>`);
+  }
+  if (curClean && !matched) {
+    matched = curClean;
+    opts.push(`<option value="${escHtml(curClean)}">${escHtml(curClean)}</option>`);
+  }
+  opts.push(`<option value="__OTHER__">${escHtml(otherLabel || '+ Nhập khác...')}</option>`);
+  selectEl.innerHTML = opts.join('');
+  selectEl.value = matched || '';
+  if (inputEl) {
+    inputEl.value = matched || curClean;
+    inputEl.hidden = true;
+  }
+}
+
+function renderSetupChips() {
+  populateComboSelect(
+    document.getElementById('location-select'),
+    document.getElementById('location-input'),
+    appState.customLocations,
+    appState.location,
+    '-- Chọn Khu Vực (Bắt buộc) * --',
+    '+ Nhập khu vực khác...'
+  );
+  populateComboSelect(
+    document.getElementById('leader-select'),
+    document.getElementById('leader-input'),
+    appState.customLeaders,
+    appState.leader,
+    '-- Chọn Leader (Bắt buộc) * --',
+    '+ Nhập tên Leader khác...'
+  );
+}
+
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function groupScansByRpro(list) {
+  const groups = [];
+  const idxMap = new Map();
+  for (const s of list) {
+    const key = cleanVal(s.rpro).toUpperCase() || '--';
+    if (!idxMap.has(key)) {
+      idxMap.set(key, groups.length);
+      groups.push([]);
+    }
+    groups[idxMap.get(key)].push(s);
+  }
+  return groups;
+}
+
+function inferCheckStatus(s) {
+  if (s.checkStatus) return String(s.checkStatus).toUpperCase().includes('KHÔNG') ? 'KHÔNG ĐỦ' : 'ĐỦ';
+  return (Number(s.diff) < 0) ? 'KHÔNG ĐỦ' : 'ĐỦ';
+}
+
+function normSearchText(v) {
+  return cleanVal(v)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function matchesMultiTokenSearch(hayRaw, queryRaw) {
+  const qNorm = normSearchText(queryRaw);
+  if (!qNorm) return true;
+  const hayNorm = normSearchText(hayRaw);
+  const tokens = qNorm.split(' ').filter(Boolean);
+  return tokens.every(tok => hayNorm.includes(tok));
+}
+
+function normFilterKey(v) {
+  return cleanVal(v).replace(/\s+/g, ' ').toUpperCase();
+}
+
+function populateFilterOptions(selectEl, defaultOptText, rawValues, sortAlpha = true) {
+  if (!selectEl) return;
+  const prevKey = normFilterKey(selectEl.value);
+  const uniqMap = new Map();
+  for (const val of rawValues) {
+    const clean = cleanVal(val).replace(/\s+/g, ' ');
+    if (!clean || clean === '--') continue;
+    const key = clean.toUpperCase();
+    if (!uniqMap.has(key)) uniqMap.set(key, clean);
+  }
+  const entries = [...uniqMap.entries()];
+  if (sortAlpha) entries.sort((a, b) => a[0].localeCompare(b[0], 'vi'));
+
+  selectEl.innerHTML = `<option value="">${escHtml(defaultOptText)}</option>` +
+    entries.map(([key, label]) => `<option value="${escHtml(key)}">${escHtml(label)}</option>`).join('');
+  selectEl.value = uniqMap.has(prevKey) ? prevKey : '';
+}
+
+function renderLogs() {
+  const q = cleanVal(document.getElementById('log-search')?.value);
+  const typeEl = document.getElementById('log-type-filter');
+  const locEl = document.getElementById('log-location-filter');
+  const lfEl = document.getElementById('log-leader-filter');
+  const sfEl = document.getElementById('log-status-filter');
+  const cfEl = document.getElementById('log-check-filter');
+
+  populateFilterOptions(typeEl, 'Tất cả Type order', appState.scans.map(s => normTypeText(s.typeOrder)));
+  populateFilterOptions(locEl, 'Tất cả Khu vực', appState.scans.map(s => s.location));
+  populateFilterOptions(lfEl, 'Tất cả Leader', appState.scans.map(s => s.leader));
+  populateFilterOptions(sfEl, 'Tất cả Status', appState.scans.map(s => s.status));
+
+  const tf = normTypeText(typeEl?.value);
+  const locF = normFilterKey(locEl?.value);
+  const lf = normFilterKey(lfEl?.value);
+  const sf = normFilterKey(sfEl?.value);
+  const cf = cleanVal(cfEl?.value);
+
+  const hasFilter = !!(q || tf || locF || lf || sf || cf);
+
+  // Tập dữ liệu theo Leader & các bộ lọc khác (chưa cắt theo cf ĐỦ/THIẾU) để luôn tính đủ Tổng / Đủ / Thiếu của Leader
+  const leaderScopeScans = appState.scans.filter(s => {
+    const chk = inferCheckStatus(s);
+    if (tf && normTypeText(s.typeOrder) !== tf) return false;
+    if (locF && normFilterKey(s.location) !== locF) return false;
+    if (lf && normFilterKey(s.leader) !== lf) return false;
+    if (sf && normFilterKey(s.status) !== sf) return false;
+    if (q) {
+      const hay = `${s.rpro} ${s.typeOrder || ''} ${s.so} ${s.mold} ${s.customer} ${s.brand || ''} ${s.line || ''} ${s.status} ${s.location} ${s.leader} ${chk} ${s.note || ''} ${s.sltCode || ''} ${s.cartonLabel || ''} ${formatScanTime(s)}`;
+      if (!matchesMultiTokenSearch(hay, q)) return false;
+    }
+    return true;
+  });
+
+  const filtered = cf
+    ? leaderScopeScans.filter(s => inferCheckStatus(s) === cf)
+    : leaderScopeScans;
+
+  const lsbEl = document.getElementById('leader-summary-banner');
+  if (lsbEl) {
+    if (lf) {
+      const leaderLabel = cleanVal(lfEl?.selectedOptions?.[0]?.textContent) || lf;
+      const totalRows = leaderScopeScans.length;
+      const totalPo = new Set(leaderScopeScans.map(s => cleanVal(s.rpro).toUpperCase()).filter(Boolean)).size;
+      const okRowsList = leaderScopeScans.filter(s => inferCheckStatus(s) === 'ĐỦ');
+      const shortRowsList = leaderScopeScans.filter(s => inferCheckStatus(s) === 'KHÔNG ĐỦ');
+      const okPo = new Set(okRowsList.map(s => cleanVal(s.rpro).toUpperCase()).filter(Boolean)).size;
+      const shortPo = new Set(shortRowsList.map(s => cleanVal(s.rpro).toUpperCase()).filter(Boolean)).size;
+      const lOrderPairs = leaderScopeScans.reduce((sum, s) => sum + (Number(s.qtyOrder) || 0), 0);
+      const lCountPairs = leaderScopeScans.reduce((sum, s) => sum + (Number(s.countQty) || 0), 0);
+      const okPairs = okRowsList.reduce((sum, s) => sum + (Number(s.countQty) || 0), 0);
+      const shortPairs = shortRowsList.reduce((sum, s) => sum + (Number(s.countQty) || 0), 0);
+      const lDiff = lCountPairs - lOrderPairs;
+      const lDiffTxt = (lDiff > 0 ? '+' : '') + lDiff.toLocaleString();
+
+      lsbEl.hidden = false;
+      lsbEl.innerHTML = `
+        <div class="lsb-head">
+          <span>👤 THỐNG KÊ LEADER: <b style="color:#fff;">${escHtml(leaderLabel)}</b></span>
+          <span class="mono" style="font-size:11px; color:#94a3b8;">Bấm ô Đủ / Thiếu để lọc nhanh</span>
+        </div>
+        <div class="lsb-pills">
+          <button type="button" class="lsb-stat${!cf ? ' active' : ''}" data-lsb-check="">
+            <span>Tổng Đã Kiểm</span>
+            <strong class="mono">${totalPo.toLocaleString()} RPRO (${totalRows.toLocaleString()} lượt)</strong>
+            <small class="mono">Đếm: ${lCountPairs.toLocaleString()} / ${lOrderPairs.toLocaleString()} prs</small>
+          </button>
+          <button type="button" class="lsb-stat ok${cf === 'ĐỦ' ? ' active' : ''}" data-lsb-check="ĐỦ">
+            <span>✓ ĐỦ</span>
+            <strong class="mono">${okRowsList.length.toLocaleString()} lượt (${okPo.toLocaleString()} RPRO)</strong>
+            <small class="mono">${okPairs.toLocaleString()} prs</small>
+          </button>
+          <button type="button" class="lsb-stat short${cf === 'KHÔNG ĐỦ' ? ' active' : ''}" data-lsb-check="KHÔNG ĐỦ">
+            <span>✕ THIẾU / KHÔNG ĐỦ</span>
+            <strong class="mono">${shortRowsList.length.toLocaleString()} lượt (${shortPo.toLocaleString()} RPRO)</strong>
+            <small class="mono">${shortPairs.toLocaleString()} prs</small>
+          </button>
+          <div class="lsb-stat warn" style="cursor:default;">
+            <span>Chênh Lệch Thực Tế</span>
+            <strong class="mono">${lDiffTxt} prs</strong>
+            <small class="mono">${totalRows > 0 ? Math.round((okRowsList.length / totalRows) * 100) : 0}% đạt ĐỦ</small>
+          </div>
+        </div>
+      `;
+      lsbEl.querySelectorAll('[data-lsb-check]').forEach(btn => {
+        btn.onclick = () => {
+          if (!cfEl) return;
+          const targetCf = btn.dataset.lsbCheck;
+          cfEl.value = (cfEl.value === targetCf) ? '' : targetCf;
+          renderLogs();
+        };
+      });
+    } else if (filtered.length > 0) {
+      const byLeader = new Map();
+      for (const s of filtered) {
+        const cleanL = cleanVal(s.leader).replace(/\s+/g, ' ');
+        if (!cleanL || cleanL === '--') continue;
+        const key = cleanL.toUpperCase();
+        if (!byLeader.has(key)) byLeader.set(key, { key, label: cleanL, rpros: new Set(), rows: 0, ok: 0, short: 0, pairs: 0 });
+        const g = byLeader.get(key);
+        if (s.rpro) g.rpros.add(cleanVal(s.rpro).toUpperCase());
+        g.rows += 1;
+        if (inferCheckStatus(s) === 'ĐỦ') g.ok += 1;
+        else g.short += 1;
+        g.pairs += (Number(s.countQty) || 0);
+      }
+      const list = [...byLeader.values()].sort((a, b) => b.rows - a.rows);
+      if (list.length > 0) {
+        lsbEl.hidden = false;
+        lsbEl.innerHTML = `
+          <div class="lsb-head">
+            <span>👥 TỔNG HỢP THEO LEADER (Bấm tên để lọc chi tiết)</span>
+          </div>
+          <div class="lsb-pills">
+            ${list.map(g => `
+              <button type="button" class="lsb-chip" data-lsb-leader="${escHtml(g.key)}">
+                <b style="color:#fff;">👤 ${escHtml(g.label)}</b>
+                <span class="mono" style="color:#38bdf8;">${g.rpros.size} PO (${g.rows})</span>
+                <span class="mono" style="color:#34d399;">✓${g.ok}</span>
+                <span class="mono" style="color:#fb7185;">✕${g.short}</span>
+                <span class="mono" style="color:#cbd5e1;">${g.pairs.toLocaleString()} prs</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        lsbEl.querySelectorAll('[data-lsb-leader]').forEach(btn => {
+          btn.onclick = () => {
+            if (!lfEl) return;
+            lfEl.value = btn.dataset.lsbLeader;
+            renderLogs();
+          };
+        });
+      } else {
+        lsbEl.hidden = true;
+      }
+    } else {
+      lsbEl.hidden = true;
+    }
+  }
+
+  const resetBtn = document.getElementById('btn-reset-log-filters');
+  if (resetBtn) {
+    resetBtn.hidden = !hasFilter;
+    if (hasFilter) resetBtn.textContent = `✕ Xóa lọc (${filtered.length}/${appState.scans.length})`;
+  }
+
+  const totOrder = filtered.reduce((sum, s) => sum + (Number(s.qtyOrder) || 0), 0);
+  const totCount = filtered.reduce((sum, s) => sum + (Number(s.countQty) || 0), 0);
+  const totDiff = totCount - totOrder;
+  const okCount = filtered.filter(s => inferCheckStatus(s) === 'ĐỦ').length;
+  const shortCount = filtered.length - okCount;
+
+  document.getElementById('sum-scans').textContent = filtered.length.toLocaleString();
+  const okEl = document.getElementById('sum-ok-count');
+  const shEl = document.getElementById('sum-short-count');
+  if (okEl) okEl.textContent = okCount.toLocaleString();
+  if (shEl) shEl.textContent = shortCount.toLocaleString();
+  document.getElementById('sum-order-qty').textContent = totOrder.toLocaleString();
+  document.getElementById('sum-count-qty').textContent = totCount.toLocaleString();
+  document.getElementById('sum-diff-qty').textContent = (totDiff > 0 ? '+' : '') + totDiff.toLocaleString();
+
+  const tbody = document.getElementById('stock-log-tbody');
+  if (!tbody) return;
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="11" class="empty-cell">Chưa có dữ liệu Stockcount khớp bộ lọc.</td></tr>';
+    if (typeof renderDieCutDashboard === 'function') renderDieCutDashboard();
+    return;
+  }
+
+  const orderedRows = [];
+  if (appState.viewMode === 'grouped') {
+    for (const grp of groupScansByRpro(filtered)) {
+      grp.forEach((item, subIdx) => orderedRows.push({ item, isGroupHead: subIdx === 0, showParentCols: subIdx === 0 }));
+    }
+  } else {
+    filtered.forEach((item) => orderedRows.push({ item, isGroupHead: false, showParentCols: true }));
+  }
+
+  tbody.innerHTML = orderedRows.map(({ item: s, isGroupHead, showParentCols }) => {
+    const chk = inferCheckStatus(s);
+    const chkCls = chk === 'ĐỦ' ? 'ok' : 'short';
+    const chkTxt = chk === 'ĐỦ' ? '✓ ĐỦ' : '✕ KHÔNG ĐỦ';
+    const sltLine = [s.sltCode, s.cartonLabel ? `Thùng ${s.cartonLabel}` : ''].filter(Boolean).join(' • ');
+    const rowCls = appState.viewMode === 'grouped'
+      ? (isGroupHead ? 'group-head' : 'group-sub')
+      : '';
+    const dTxt = s.diff === 0 ? '' : ` <span class="${s.diff > 0 ? 'diff-ok' : 'diff-warn'}">(${s.diff > 0 ? '+' : ''}${Number(s.diff).toLocaleString()})</span>`;
+
+    return `
+      <tr class="${rowCls}">
+        <td class="${showParentCols ? '' : 'blank-parent'}">
+          ${showParentCols ? `<div class="mono" style="font-weight:900; color:#38bdf8;">${escHtml(s.rpro)}</div>` : ''}
+        </td>
+        <td class="${showParentCols ? '' : 'blank-parent'}">
+          ${showParentCols ? `<span style="font-weight:800; color:#cbd5e1;">${escHtml(s.typeOrder || '--')}</span>` : ''}
+        </td>
+        <td class="num mono ${showParentCols ? '' : 'blank-parent'}">
+          ${showParentCols ? `<b>${Number(s.qtyOrder).toLocaleString()}</b>` : ''}
+        </td>
+        <td class="${showParentCols ? '' : 'blank-parent'}">
+          ${showParentCols ? `<div style="font-weight:800; color:#fde047;">${escHtml(s.status)}</div>` : ''}
+        </td>
+        <td><span class="loc-tag">${escHtml(s.location)}</span></td>
+        <td style="font-weight:800;">${escHtml(s.leader)}</td>
+        <td>
+          <span class="badge-check ${chkCls}">${chkTxt}</span>
+          <div class="mono" style="font-size:11px; color:#94a3b8; margin-top:2px;">Đếm: ${Number(s.countQty).toLocaleString()}${dTxt}</div>
+        </td>
+        <td style="color:${chk === 'KHÔNG ĐỦ' ? '#fecdd3' : '#cbd5e1'}; font-weight:${s.note ? '700' : '400'}; min-width:130px;">
+          ${escHtml(s.note || '')}
+        </td>
+        <td class="mono" style="font-size:11px; color:#6ee7b7;">${escHtml(sltLine || '--')}</td>
+        <td class="mono" style="font-size:11px; white-space:nowrap;">
+          <div>${escHtml(s.scannedAt)}</div>
+          ${s.editedAt ? `<div style="color:#fbbf24; font-weight:800; margin-top:2px;">✏️ Sửa: ${escHtml(s.editedAt)}</div>` : ''}
+        </td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn btn-slate btn-sm" data-edit-id="${escHtml(s.id)}">✏️</button>
+          <button type="button" class="btn btn-danger btn-sm" data-del-id="${escHtml(s.id)}">✕</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+  if (typeof renderDieCutDashboard === 'function') renderDieCutDashboard();
+}
+
+// ---------------- Tab 2: DIE CUT Stage Reconciliation (WIP IN LEANLINE | PACKING | KHO TẠM | STORED) ----------------
+const DC_STAGES = ['WIP IN LEANLINE', 'PACKING', 'KHO TẠM', 'STORED'];
+
+function normTypeText(t) {
+  return cleanVal(t).toUpperCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function matchesTypeFilter(order, typeFilter) {
+  if (!typeFilter || typeFilter === 'ALL') return true;
+  const ot = normTypeText(order.typeOrder);
+  const tf = normTypeText(typeFilter);
+  if (tf === 'DIE CUT') return ot.includes('DIE') && ot.includes('CUT');
+  return ot.includes(tf);
+}
+
+function computeDieCutComparison() {
+  const typeFilter = appState.dcTypeFilter || 'DIE CUT';
+  const scansByRpro = new Map();
+  for (const s of appState.scans) {
+    const k = cleanVal(s.rpro).toUpperCase();
+    if (!k) continue;
+    if (!scansByRpro.has(k)) scansByRpro.set(k, []);
+    scansByRpro.get(k).push(s);
+  }
+
+  const stageStats = {};
+  for (const stName of DC_STAGES) {
+    stageStats[stName] = {
+      name: stName,
+      ovnOrders: 0,
+      ovnPairs: 0,
+      scannedOrders: 0,
+      scannedPairs: 0,
+      pendingOrders: 0,
+      pendingPairs: 0,
+      okOrders: 0,
+      shortOrders: 0
+    };
+  }
+
+  const items = [];
+  for (const o of appState.ordersList) {
+    if (!matchesTypeFilter(o, typeFilter)) continue;
+    const stage = o.dcBucket || classifyOrderBucket(o);
+    if (!stageStats[stage]) continue;
+
+    const orderScans = scansByRpro.get(o.id) || [];
+    const isScanned = orderScans.length > 0;
+    const anyShort = orderScans.some(x => inferCheckStatus(x) === 'KHÔNG ĐỦ');
+    const checkState = !isScanned ? 'pending' : (anyShort ? 'short' : 'ok');
+
+    // Use order.qtyOrder if ĐỦ so multi-location checks on 1 order don't double count OVN pairs
+    let scannedPairs = 0;
+    if (isScanned) {
+      if (anyShort) {
+        scannedPairs = Math.min(o.qtyOrder, orderScans.reduce((mx, x) => Math.max(mx, Number(x.countQty) || 0), 0));
+      } else {
+        scannedPairs = o.qtyOrder || (Number(orderScans[0]?.countQty) || 0);
+      }
+    }
+
+    const st = stageStats[stage];
+    st.ovnOrders += 1;
+    st.ovnPairs += Number(o.qtyOrder) || 0;
+    if (isScanned) {
+      st.scannedOrders += 1;
+      st.scannedPairs += scannedPairs;
+      if (anyShort) st.shortOrders += 1;
+      else st.okOrders += 1;
+    } else {
+      st.pendingOrders += 1;
+      st.pendingPairs += Number(o.qtyOrder) || 0;
+    }
+
+    const locsSummary = [...new Set(orderScans.map(x => `${x.location}${x.leader && x.leader !== '--' ? ' (' + x.leader + ')' : ''}`))].join(' • ');
+    const notesSummary = [...new Set(orderScans.map(x => cleanVal(x.note)).filter(Boolean))].join('; ');
+    const latestScanAt = orderScans.length > 0 ? formatScanTime(orderScans[0]) : '';
+    const timesSummary = orderScans.length === 1
+      ? formatScanTime(orderScans[0])
+      : orderScans.map(x => `${x.location}: ${formatScanTime(x)}`).join(' | ');
+
+    items.push({
+      order: o,
+      stage,
+      scans: orderScans,
+      isScanned,
+      checkState,
+      scannedPairs,
+      locsSummary,
+      notesSummary,
+      latestScanAt,
+      timesSummary
+    });
+  }
+
+  return { stageStats, items };
+}
+
+function renderDieCutDashboard() {
+  const { stageStats, items } = computeDieCutComparison();
+
+  let totOvnOrders = 0, totOvnPairs = 0, totScannedOrders = 0, totScannedPairs = 0, totOk = 0, totShort = 0;
+  for (const stName of DC_STAGES) {
+    const s = stageStats[stName];
+    totOvnOrders += s.ovnOrders;
+    totOvnPairs += s.ovnPairs;
+    totScannedOrders += s.scannedOrders;
+    totScannedPairs += s.scannedPairs;
+    totOk += s.okOrders;
+    totShort += s.shortOrders;
+  }
+
+  // Always keep Tab 2 badge updated with scanned vs remaining PO & pairs
+  const totPendingBadge = totOvnOrders - totScannedOrders;
+  const totPendingPairsBadge = Math.max(0, totOvnPairs - totScannedPairs);
+  const badgeEl = document.getElementById('diecut-tab-badge');
+  if (badgeEl) badgeEl.textContent = `${totScannedOrders}/${totOvnOrders} PO • Còn ${totPendingBadge.toLocaleString()} PO (${totPendingPairsBadge.toLocaleString()} prs)`;
+
+  const cardsEl = document.getElementById('dc-stage-cards');
+  const sumEl = document.getElementById('dc-summary-strip');
+  const tbody = document.getElementById('dc-compare-tbody');
+  const lblEl = document.getElementById('dc-active-type-label');
+  if (lblEl) lblEl.textContent = appState.dcTypeFilter === 'ALL' ? 'TẤT CẢ' : appState.dcTypeFilter;
+  if (!cardsEl || !sumEl || !tbody) return;
+
+  cardsEl.innerHTML = DC_STAGES.map(stName => {
+    const s = stageStats[stName];
+    const pct = s.ovnOrders > 0 ? Math.round((s.scannedOrders / s.ovnOrders) * 100) : 0;
+    const activeCls = appState.dcStageFilter === stName ? ' active' : '';
+    return `
+      <button type="button" class="dc-stage-card${activeCls}" data-dc-stage="${escHtml(stName)}">
+        <div class="dc-sc-top">
+          <span class="dc-sc-name">${escHtml(stName)}</span>
+          <span class="dc-sc-pct mono">${pct}%</span>
+        </div>
+        <div class="dc-sc-nums">
+          <div class="dc-sc-metric">
+            <span>OVN (Tổng)</span>
+            <strong class="mono">${s.ovnOrders.toLocaleString()}</strong>
+            <small class="mono">${s.ovnPairs.toLocaleString()} prs</small>
+          </div>
+          <div class="dc-sc-metric">
+            <span>Đã Scan/Kiểm</span>
+            <strong class="mono" style="color:#34d399;">${s.scannedOrders.toLocaleString()}</strong>
+            <small class="mono">${s.scannedPairs.toLocaleString()} prs</small>
+          </div>
+          <div class="dc-sc-metric">
+            <span>Chưa Kiểm</span>
+            <strong class="mono" style="color:#fbbf24;">${s.pendingOrders.toLocaleString()}</strong>
+            <small class="mono">${s.pendingPairs.toLocaleString()} prs</small>
+          </div>
+        </div>
+        <div class="dc-progress-track">
+          <div class="dc-progress-fill" style="width:${pct}%"></div>
+        </div>
+        <div class="dc-sc-foot">
+          <span style="color:#6ee7b7;">✓ Đủ: ${s.okOrders}</span>
+          <span style="color:#fda4af;">✕ Thiếu: ${s.shortOrders}</span>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  const totPending = totOvnOrders - totScannedOrders;
+  const totPendingPairs = Math.max(0, totOvnPairs - totScannedPairs);
+  const totPct = totOvnOrders > 0 ? Math.round((totScannedOrders / totOvnOrders) * 100) : 0;
+  sumEl.innerHTML = `
+    <div class="sum-pill"><span>Tổng OVN (4 khâu)</span><strong class="mono">${totOvnOrders.toLocaleString()} PO (${totOvnPairs.toLocaleString()} prs)</strong></div>
+    <div class="sum-pill sum-green"><span>Đã Scan / Kiểm</span><strong class="mono">${totScannedOrders.toLocaleString()} PO (${totScannedPairs.toLocaleString()} prs)</strong></div>
+    <button type="button" class="sum-pill sum-amber sum-pill-btn" id="btn-dc-filter-pending" title="Bấm để lọc danh sách PO còn lại chưa kiểm"><span>Còn Lại Chưa Kiểm</span><strong class="mono">${totPending.toLocaleString()} PO (${totPendingPairs.toLocaleString()} prs)</strong></button>
+    <div class="sum-pill sum-green"><span>✓ Đủ</span><strong class="mono">${totOk.toLocaleString()} PO</strong></div>
+    <div class="sum-pill sum-rose"><span>✕ Không Đủ</span><strong class="mono">${totShort.toLocaleString()} PO</strong></div>
+    <div class="sum-pill"><span>Tiến Độ Đối Chiếu</span><strong class="mono" style="color:#38bdf8;">${totPct}%</strong></div>
+  `;
+  const pendBtn = document.getElementById('btn-dc-filter-pending');
+  if (pendBtn) {
+    pendBtn.onclick = () => {
+      appState.dcStateFilter = (appState.dcStateFilter === 'pending') ? 'all' : 'pending';
+      renderDieCutDashboard();
+    };
+  }
+
+  const q = cleanVal(document.getElementById('dc-search-input')?.value);
+  const stFilter = appState.dcStageFilter || 'ALL';
+  const stateFilter = appState.dcStateFilter || 'all';
+  const stSel = document.getElementById('dc-stage-filter');
+  const stateSel = document.getElementById('dc-state-filter');
+  const typeSel = document.getElementById('dc-type-filter');
+  if (typeSel) {
+    const extraTypes = new Map();
+    for (const o of appState.ordersList) {
+      const nt = normTypeText(o.typeOrder);
+      if (nt && nt !== 'DIE CUT' && nt !== 'MOLDED' && !extraTypes.has(nt)) {
+        extraTypes.set(nt, cleanVal(o.typeOrder));
+      }
+    }
+    const baseOpts = [
+      '<option value="DIE CUT">Type: DIE CUT</option>',
+      '<option value="MOLDED">Type: MOLDED</option>',
+      ...[...extraTypes.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, lbl]) => `<option value="${escHtml(k)}">Type: ${escHtml(lbl)}</option>`),
+      '<option value="ALL">Tất cả Type order</option>'
+    ];
+    typeSel.innerHTML = baseOpts.join('');
+    typeSel.value = appState.dcTypeFilter || 'DIE CUT';
+  }
+  if (stSel) stSel.value = stFilter;
+  if (stateSel) stateSel.value = stateFilter;
+
+  const filtered = items.filter(it => {
+    if (stFilter !== 'ALL' && it.stage !== stFilter) return false;
+    if (stateFilter === 'pending' && it.isScanned) return false;
+    if (stateFilter === 'checked' && !it.isScanned) return false;
+    if (stateFilter === 'ok' && it.checkState !== 'ok') return false;
+    if (stateFilter === 'short' && it.checkState !== 'short') return false;
+    if (q) {
+      const chkTxt = !it.isScanned ? 'chua kiem' : (it.checkState === 'short' ? 'khong du thieu' : 'da kiem du');
+      const hay = `${it.order.id} ${it.order.so} ${it.order.typeOrder || ''} ${it.order.mold} ${it.order.customer || ''} ${it.order.brand || ''} ${it.order.line} ${it.order.status || ''} ${it.stage} ${it.locsSummary} ${it.timesSummary || ''} ${it.notesSummary} ${chkTxt}`;
+      if (!matchesMultiTokenSearch(hay, q)) return false;
+    }
+    return true;
+  });
+
+  const dcResetBtn = document.getElementById('btn-reset-dc-filters');
+  if (dcResetBtn) {
+    const hasDcFilter = !!(stFilter !== 'ALL' || stateFilter !== 'all' || q);
+    dcResetBtn.hidden = !hasDcFilter;
+    if (hasDcFilter) dcResetBtn.textContent = `✕ Xóa lọc (${filtered.length}/${items.length})`;
+  }
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" class="empty-cell">Không có đơn OVN phù hợp bộ lọc trong 4 công đoạn WIP IN LEANLINE / PACKING / KHO TẠM / STORED.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.slice(0, 400).map((it, idx) => {
+    const o = it.order;
+    const statusBadge = !it.isScanned
+      ? '<span class="badge-pending">⏳ CHƯA KIỂM</span>'
+      : (it.checkState === 'short'
+        ? '<span class="badge-check short">✕ KHÔNG ĐỦ</span>'
+        : '<span class="badge-check ok">✓ ĐÃ KIỂM - ĐỦ</span>');
+    const diffPairs = it.isScanned ? (it.scannedPairs - (Number(o.qtyOrder) || 0)) : 0;
+    const diffStr = !it.isScanned ? '' : (diffPairs === 0 ? '' : ` <span class="diff-warn">(${diffPairs > 0 ? '+' : ''}${diffPairs.toLocaleString()})</span>`);
+    return `
+      <tr>
+        <td class="mono">${idx + 1}</td>
+        <td>
+          <div class="mono" style="font-weight:900; color:#38bdf8;">${escHtml(o.id)}</div>
+          <div style="font-size:11px; color:#94a3b8;">${escHtml(o.mold)} • Line ${escHtml(o.line)}</div>
+        </td>
+        <td><span style="font-weight:800; color:#cbd5e1;">${escHtml(o.typeOrder || '--')}</span></td>
+        <td>
+          <div style="font-weight:900; color:#fde047;">${escHtml(it.stage)}</div>
+          <div style="font-size:10.5px; color:#94a3b8;">${escHtml(o.status || '')}</div>
+        </td>
+        <td class="num mono"><b>${Number(o.qtyOrder).toLocaleString()}</b></td>
+        <td class="num mono">
+          ${it.isScanned ? `<b style="color:#34d399;">${it.scannedPairs.toLocaleString()}</b>${diffStr}<div style="font-size:10.5px; color:#94a3b8;">(${it.scans.length} lượt scan)</div>` : '<span style="color:#64748b;">0</span>'}
+        </td>
+        <td style="font-size:12px; font-weight:700;">
+          <div>${escHtml(it.locsSummary || '--')}</div>
+          ${it.latestScanAt ? `<div class="mono" style="font-size:10.5px; color:#94a3b8; margin-top:2px;">🕒 ${escHtml(it.latestScanAt)}</div>` : ''}
+        </td>
+        <td>${statusBadge}</td>
+        <td style="font-size:12px; color:#fecdd3;">${escHtml(it.notesSummary || '')}</td>
+        <td>
+          <button type="button" class="btn btn-ortho btn-sm" data-dc-scan-rpro="${escHtml(o.id)}">📷 Kiểm</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function formatScanTime(s) {
+  if (!s) return '';
+  const direct = cleanVal(s.scannedAt);
+  if (direct) return direct;
+  const iso = cleanVal(s.scannedIso || s.updatedAt);
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return iso;
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function makeSheetWithCols(aoa) {
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  if (aoa && aoa.length > 0 && ws && typeof ws === 'object') {
+    const colCount = aoa[0].length;
+    const cols = [];
+    for (let c = 0; c < colCount; c++) {
+      let maxLen = 10;
+      for (let r = 0; r < aoa.length; r++) {
+        const v = aoa[r] && aoa[r][c] != null ? String(aoa[r][c]) : '';
+        if (v.length > maxLen) maxLen = v.length;
+      }
+      cols.push({ wch: Math.min(44, maxLen + 3) });
+    }
+    ws['!cols'] = cols;
+  }
+  return ws;
+}
+
+function exportDieCutCompareExcel() {
+  if (!window.XLSX) { showToast('⚠️ Thiếu thư viện XLSX!', 'err'); return; }
+  const { stageStats, items } = computeDieCutComparison();
+  if (items.length === 0) { showToast('⚠️ Chưa có dữ liệu đối chiếu để xuất Excel!', 'warn'); return; }
+
+  const sumRows = [['Công Đoạn (OVN)', 'Tổng Đơn OVN', 'Tổng Pairs OVN', 'Đã Scan/Kiểm (Đơn)', 'Đã Scan/Kiểm (Pairs)', 'Chưa Kiểm (Đơn)', 'Chưa Kiểm (Pairs)', 'ĐỦ (Đơn)', 'KHÔNG ĐỦ (Đơn)', '% Hoàn Thành']];
+  for (const stName of DC_STAGES) {
+    const s = stageStats[stName];
+    const pct = s.ovnOrders > 0 ? Math.round((s.scannedOrders / s.ovnOrders) * 100) + '%' : '0%';
+    sumRows.push([s.name, s.ovnOrders, s.ovnPairs, s.scannedOrders, s.scannedPairs, s.pendingOrders, s.pendingPairs, s.okOrders, s.shortOrders, pct]);
+  }
+
+  const detRows = [['STT', 'RPRO', 'Type order', 'Công Đoạn (4 Khâu)', 'Status OVN Gốc', 'Line OVN', 'QTY ORDER (OVN)', 'SL Đã Kiểm', 'Số Lượt Scan', 'Trạng Thái Đối Chiếu', 'Vị Trí & Leader Kiểm', 'Ngày Giờ Scan / Input', 'Ghi Chú']];
+  items.forEach((it, idx) => {
+    const stTxt = !it.isScanned ? 'CHƯA KIỂM' : (it.checkState === 'short' ? 'KHÔNG ĐỦ' : 'ĐỦ');
+    detRows.push([
+      idx + 1, it.order.id, it.order.typeOrder, it.stage, it.order.status, it.order.line,
+      it.order.qtyOrder, it.scannedPairs, it.scans.length, stTxt, it.locsSummary, it.timesSummary || '', it.notesSummary || ''
+    ]);
+  });
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, makeSheetWithCols(sumRows), 'TONG_HOP_4_CONG_DOAN');
+  XLSX.utils.book_append_sheet(wb, makeSheetWithCols(detRows), 'CHI_TIET_DOI_CHIEU');
+  const dStr = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `OrthoLite_DoiChieu_${normTypeText(appState.dcTypeFilter).replace(/\s+/g, '_')}_${dStr}.xlsx`);
+  showToast(`✓ Đã xuất Excel Đối Chiếu (${items.length} đơn, kèm ngày giờ & ghi chú)!`, 'ok');
+}
+
+// ---------------- Excel Export & Merge Import ----------------
+function exportStockcountExcel() {
+  if (!window.XLSX) { showToast('⚠️ Thiếu thư viện XLSX!', 'err'); return; }
+  if (appState.scans.length === 0) { showToast('⚠️ Chưa có dữ liệu quét để xuất Excel!', 'warn'); return; }
+  if (refreshScansFromOvn({ bumpUpdatedAt: false }) > 0) {
+    idbSet('stockcount_scans_v1', appState.scans);
+    renderLogs();
+  }
+
+  // Sheet 1: STOCKCOUNT_ORTHOLITE (Grouped matrix layout matching user template + timestamp & note per row!)
+  const matrixRows = [
+    ['PRRO', 'Type order', 'QTY ORDER', 'STATUS', 'VỊ TRÍ ( Tự điền )', 'Leader', 'Trạng thái Kiểm', 'GHI CHÚ', 'Ngày Giờ Quét / Input', 'Thời Gian Sửa Mới Nhất', 'Mã SLT', 'Số Thùng (Carton)', 'Số Lượng Đếm Thực Tế']
+  ];
+  for (const grp of groupScansByRpro(appState.scans)) {
+    grp.forEach((s, subIdx) => {
+      const chk = inferCheckStatus(s);
+      matrixRows.push([
+        subIdx === 0 ? s.rpro : '',
+        subIdx === 0 ? (s.typeOrder || '') : '',
+        subIdx === 0 ? s.qtyOrder : '',
+        subIdx === 0 ? s.status : '',
+        s.location,
+        s.leader,
+        chk,
+        s.note || '',
+        formatScanTime(s),
+        s.editedAt || '',
+        s.sltCode || '',
+        s.cartonLabel || '',
+        s.countQty
+      ]);
+    });
+  }
+
+  // Sheet 2: Flat Full Log (every cell populated for Pivot/VLOOKUP/Import)
+  const flatRows = [
+    ['STT', 'RPRO', 'Type order', 'Mã SLT', 'Số Thùng (Carton)', 'SO', 'Customer', 'Brand', 'Mold Type', 'Line (OVN)', 'STATUS', 'Mốc Giờ Công Đoạn', 'QTY ORDER', 'Số Lượng Đếm Thực Tế', 'Chênh Lệch', 'VỊ TRÍ', 'Leader', 'Trạng thái Kiểm', 'GHI CHÚ', 'Ngày Giờ Quét / Input', 'Thời Gian Sửa Mới Nhất']
+  ];
+  appState.scans.forEach((s, idx) => {
+    const chk = inferCheckStatus(s);
+    flatRows.push([
+      idx + 1, s.rpro, s.typeOrder || '', s.sltCode || '', s.cartonLabel || '', s.so, s.customer, s.brand, s.mold, s.line,
+      s.status, s.stageTime, s.qtyOrder, s.countQty, s.diff,
+      s.location, s.leader, chk, s.note || '', formatScanTime(s), s.editedAt || ''
+    ]);
+  });
+
+  // Sheet 3: Summary by Location & Status
+  const grpMap = new Map();
+  for (const s of appState.scans) {
+    const k = `${s.location}||${s.status}`;
+    if (!grpMap.has(k)) grpMap.set(k, { loc: s.location, status: s.status, pos: 0, ok: 0, short: 0, ord: 0, cnt: 0 });
+    const g = grpMap.get(k);
+    g.pos += 1;
+    if (inferCheckStatus(s) === 'ĐỦ') g.ok += 1;
+    else g.short += 1;
+    g.ord += Number(s.qtyOrder) || 0;
+    g.cnt += Number(s.countQty) || 0;
+  }
+  const sumRows = [['VỊ TRÍ', 'STATUS', 'Số Lượt Kiểm', 'Số Lượt ĐỦ', 'Số Lượt KHÔNG ĐỦ', 'Tổng Order Qty', 'Tổng Đếm Thực Tế', 'Chênh Lệch']];
+  for (const g of grpMap.values()) {
+    sumRows.push([g.loc, g.status, g.pos, g.ok, g.short, g.ord, g.cnt, g.cnt - g.ord]);
+  }
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, makeSheetWithCols(matrixRows), 'STOCKCOUNT_ORTHOLITE');
+  XLSX.utils.book_append_sheet(wb, makeSheetWithCols(flatRows), 'STOCKCOUNT_LOG');
+  XLSX.utils.book_append_sheet(wb, makeSheetWithCols(sumRows), 'TONG_HOP_VI_TRI');
+
+  const dStr = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `OrthoLite_Stockcount_${dStr}.xlsx`);
+  showToast(`✓ Đã xuất ${appState.scans.length} dòng Stockcount (3 sheet, đầy đủ ngày giờ & ghi chú)!`, 'ok');
+}
+
+async function importStockcountExcelFiles(fileList) {
+  if (!fileList || fileList.length === 0 || !window.XLSX) return;
+  let importedCount = 0;
+
+  for (const file of fileList) {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+    if (!aoa || aoa.length < 2) continue;
+
+    // Locate header row supporting both PRRO/RPRO templates
+    let hdrIdx = aoa.findIndex(row => Array.isArray(row) && row.some(c => {
+      const u = cleanVal(c).toUpperCase();
+      return u === 'RPRO' || u === 'PRRO' || u === 'PRO ORDER';
+    }));
+    if (hdrIdx < 0) hdrIdx = 0;
+
+    const hdr = aoa[hdrIdx].map(h => cleanVal(h).toLowerCase());
+    const col = (keys, def = -1) => {
+      for (const k of keys) {
+        const idx = hdr.findIndex(h => h === k || h.includes(k));
+        if (idx >= 0) return idx;
+      }
+      return def;
+    };
+
+    const cRpro = col(['rpro', 'prro', 'pro order'], 0);
+    const cType = col(['type order', 'type oder'], -1);
+    const cSlt = col(['mã slt', 'slt'], -1);
+    const cCarton = col(['số thùng', 'carton', 'thùng'], -1);
+    const cQtyCnt = col(['đếm thực tế', 'counted', 'thực tế', 'sl đếm', 'qty count'], -1);
+    const cLoc = col(['vị trí', 'location'], -1);
+    const cLeader = col(['leader'], -1);
+    const cCheck = col(['trạng thái kiểm', 'check status'], -1);
+    const cTime = col(['ngày giờ', 'scanned', 'thời gian'], -1);
+    const cNote = col(['ghi chú', 'note'], -1);
+
+    let lastParentRpro = '';
+    for (let r = hdrIdx + 1; r < aoa.length; r++) {
+      const row = aoa[r];
+      if (!row || !row.length) continue;
+      let rawRpro = cleanVal(row[cRpro]);
+      const locCell = cLoc >= 0 ? cleanVal(row[cLoc]) : '';
+      const leaderCell = cLeader >= 0 ? cleanVal(row[cLeader]) : '';
+      const checkCell = cCheck >= 0 ? cleanVal(row[cCheck]) : '';
+      const noteCell = cNote >= 0 ? cleanVal(row[cNote]) : '';
+
+      // Grouped Excel support: child rows below parent RPRO leave RPRO cell empty
+      if (rawRpro) lastParentRpro = rawRpro;
+      else if (lastParentRpro && (locCell || leaderCell || checkCell || noteCell)) rawRpro = lastParentRpro;
+      else continue;
+
+      const { order, meta } = lookupOrderFromQr(rawRpro);
+      const qtyOrder = order ? order.qtyOrder : 0;
+      const cntVal = cQtyCnt >= 0 && cleanVal(row[cQtyCnt]) !== '' ? parseOvnNumber(row[cQtyCnt]) : qtyOrder;
+      const normCheck = checkCell
+        ? (checkCell.toUpperCase().includes('KHÔNG') || checkCell.toUpperCase().includes('THIẾU') ? 'KHÔNG ĐỦ' : 'ĐỦ')
+        : (cntVal < qtyOrder ? 'KHÔNG ĐỦ' : 'ĐỦ');
+
+      appState.scans.unshift({
+        id: 'SC-IMP-' + Date.now() + '-' + r + '-' + Math.random().toString(36).slice(2, 5),
+        rpro: order ? order.id : rawRpro.toUpperCase(),
+        typeOrder: (order && order.typeOrder) || (cType >= 0 ? cleanVal(row[cType]) : '--'),
+        sltCode: (cSlt >= 0 && cleanVal(row[cSlt])) ? cleanVal(row[cSlt]).toUpperCase() : (meta?.sltCode || ''),
+        cartonLabel: (cCarton >= 0 && cleanVal(row[cCarton])) ? cleanVal(row[cCarton]) : (meta?.cartonLabel || ''),
+        so: order ? order.so : '--',
+        customer: order ? order.customer : '--',
+        brand: order ? order.brand : '--',
+        mold: order ? order.mold : '--',
+        line: order ? order.line : '--',
+        status: order ? (order.status || order.stageLabel) : 'Chưa khớp OVN',
+        stageLabel: order ? (order.stageLabel || order.status) : 'Chưa khớp OVN',
+        stageTime: order ? order.stageTime : '',
+        qtyOrder,
+        countQty: cntVal,
+        diff: cntVal - qtyOrder,
+        checkStatus: normCheck,
+        location: locCell || '--',
+        leader: leaderCell || '--',
+        scannedAt: (cTime >= 0 && cleanVal(row[cTime])) ? cleanVal(row[cTime]) : nowFormatted(),
+        scannedIso: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        note: noteCell
+      });
+      importedCount++;
+    }
+  }
+
+  await idbSet('stockcount_scans_v1', appState.scans);
+  renderLogs();
+  syncStockcountRealtime(true, true);
+  showToast(`✓ Đã đổ & đối chiếu OVN thành công ${importedCount} dòng Stockcount!`, 'ok');
+}
+
+// ---------------- Multi-Phone Realtime Sync (Isolated Cloud D1 Row) ----------------
+function setRealtimePillUi(state, text) {
+  const el = document.getElementById('realtime-status-pill');
+  if (!el) return;
+  el.className = 'realtime-pill mono' + (state === 'syncing' ? ' is-syncing' : state === 'offline' ? ' is-offline' : '');
+  el.textContent = text;
+}
+
+function mergeScanLists(localScans, cloudScans, deletedIds) {
+  const delSet = new Set(deletedIds || []);
+  const byId = new Map();
+  const ingest = (arr) => {
+    if (!Array.isArray(arr)) return;
+    for (const s of arr) {
+      if (!s || !s.id || delSet.has(s.id)) continue;
+      const prev = byId.get(s.id);
+      if (!prev) {
+        byId.set(s.id, s);
+      } else {
+        const tNew = String(s.updatedAt || s.scannedIso || '');
+        const tOld = String(prev.updatedAt || prev.scannedIso || '');
+        if (tNew >= tOld) byId.set(s.id, s);
+      }
+    }
+  };
+  ingest(cloudScans);
+  ingest(localScans);
+
+  const merged = [...byId.values()];
+  merged.sort((a, b) => String(b.scannedIso || '').localeCompare(String(a.scannedIso || '')));
+  return merged.slice(0, 2500);
+}
+
+async function syncStockcountRealtime(pushLocal = false, silent = true, forceFull = false) {
+  if (appState.isSyncingRealtime) {
+    if (pushLocal) appState.pendingCloudPush = true;
+    return false;
+  }
+  appState.isSyncingRealtime = true;
+  const btn = document.getElementById('btn-sync-realtime');
+  if (btn && !silent) { btn.disabled = true; btn.textContent = '⏳ Đang sync...'; }
+  setRealtimePillUi('syncing', '🔄 Đang đồng bộ...');
+
+  try {
+    // Kiểm tra siêu nhẹ (~60 bytes `updated_at`) ở vòng lặp nền 15s khi không forceFull / không đẩy dữ liệu
+    if (silent && !pushLocal && !forceFull && !appState.pendingCloudPush && appState.realtimeUpdatedAt) {
+      const chk = await fetch(`${D1_OVN_ENDPOINT}/rest/v1/europlan_sync?id=eq.${STOCKCOUNT_SYNC_ID}&select=updated_at`);
+      if (chk.ok) {
+        const chkRows = await chk.json();
+        const srvRev = chkRows && chkRows[0] && chkRows[0].updated_at;
+        if (srvRev && srvRev === appState.realtimeUpdatedAt) {
+          appState.lastRealtimePullMs = Date.now();
+          const hhmmss = new Date().toTimeString().slice(0, 8);
+          setRealtimePillUi('ok', `🟢 Realtime (${appState.scans.length}) • ${hhmmss}`);
+          appState.isSyncingRealtime = false;
+          return true;
+        }
+      }
+    }
+
+    let cloudScans = [];
+    let cloudDeleted = [];
+    let cloudRev = '';
+    let cloudLocations = null;
+    let cloudLocUpdatedAt = '';
+
+    const r = await fetch(`${D1_OVN_ENDPOINT}/rest/v1/europlan_sync?id=eq.${STOCKCOUNT_SYNC_ID}&select=updated_at,telemetry`);
+    if (r.ok) {
+      const rows = await r.json();
+      const row = rows && rows[0];
+      const tel = (row && row.telemetry) || {};
+      if (Array.isArray(tel.scans)) cloudScans = tel.scans;
+      if (Array.isArray(tel.deletedIds)) cloudDeleted = tel.deletedIds;
+      if (Array.isArray(tel.customLocations) && tel.customLocations.length > 0) cloudLocations = tel.customLocations;
+      cloudLocUpdatedAt = String(tel.locationsUpdatedAt || '');
+      cloudRev = (row && row.updated_at) || tel.rev || '';
+    } else if (r.status !== 404) {
+      throw new Error('HTTP ' + r.status);
+    }
+
+    if (cloudLocations && cloudLocUpdatedAt && cloudLocUpdatedAt > String(appState.locationsUpdatedAt || '')) {
+      appState.customLocations = sanitizeLocationsList(cloudLocations);
+      appState.locationsUpdatedAt = cloudLocUpdatedAt;
+      localStorage.setItem('sc_locations_list', JSON.stringify(appState.customLocations));
+      localStorage.setItem('sc_locations_updated_at', cloudLocUpdatedAt);
+      refreshAllLocationDropdowns();
+    }
+    const locsNeedPush = (String(appState.locationsUpdatedAt || '') > cloudLocUpdatedAt);
+
+    const mergedDeleted = [...new Set([...(appState.deletedScanIds || []), ...cloudDeleted])].slice(-600);
+    const mergedScans = mergeScanLists(appState.scans, cloudScans, mergedDeleted);
+    // Đảm bảo dữ liệu sau merge luôn mang Status/Stage/Type/QtyOrder mới nhất từ OVN đang nạp
+    refreshScansFromOvn({ targetScans: mergedScans, bumpUpdatedAt: true });
+
+    const prevCount = appState.scans.length;
+    const prevHash = appState.scans.map(x => `${x.id}:${x.updatedAt || ''}:${x.status || ''}`).join('|');
+    const nextHash = mergedScans.map(x => `${x.id}:${x.updatedAt || ''}:${x.status || ''}`).join('|');
+    const cloudHash = (mergeScanLists([], cloudScans, mergedDeleted)).map(x => `${x.id}:${x.updatedAt || ''}:${x.status || ''}`).join('|');
+
+    appState.deletedScanIds = mergedDeleted;
+    appState.scans = mergedScans;
+    await Promise.all([
+      idbSet('stockcount_scans_v1', appState.scans),
+      idbSet('stockcount_deleted_v1', appState.deletedScanIds)
+    ]);
+
+    if (prevHash !== nextHash) {
+      renderLogs();
+    }
+
+    const shouldPush = pushLocal || appState.pendingCloudPush || locsNeedPush || (nextHash !== cloudHash);
+    if (shouldPush) {
+      const nowIso = new Date().toISOString();
+      const slimScans = mergedScans.map(s => {
+        const cp = Object.assign({}, s);
+        if (cp.rawQr && cp.rawQr.length > 140) cp.rawQr = cp.rawQr.slice(0, 140);
+        return cp;
+      });
+      const postResp = await fetch(`${D1_OVN_ENDPOINT}/rest/v1/europlan_sync`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: STOCKCOUNT_SYNC_ID,
+          source_name: 'OrthoLite Stockcount QR Realtime',
+          last_sync: nowIso,
+          updated_at: nowIso,
+          telemetry: {
+            scans: slimScans,
+            deletedIds: mergedDeleted,
+            customLocations: appState.customLocations,
+            locationsUpdatedAt: appState.locationsUpdatedAt || '',
+            rev: nowIso
+          }
+        })
+      });
+      if (!postResp.ok) throw new Error('Push HTTP ' + postResp.status);
+      appState.pendingCloudPush = false;
+      appState.realtimeUpdatedAt = nowIso;
+    } else if (cloudRev) {
+      appState.realtimeUpdatedAt = cloudRev;
+    }
+
+    const hhmmss = new Date().toTimeString().slice(0, 8);
+    appState.lastRealtimePullMs = Date.now();
+    setRealtimePillUi('ok', `🟢 Realtime (${appState.scans.length}) • ${hhmmss}`);
+    const resCard = document.getElementById('scan-result-card');
+    if (resCard && !resCard.hidden && appState.currentOrder) {
+      const curLoc = cleanVal(document.getElementById('confirm-location')?.value) || appState.location;
+      renderDupAlertBanner(appState.currentOrder, curLoc, appState.currentQrMeta || {});
+    }
+    if (!silent) {
+      const added = Math.max(0, appState.scans.length - prevCount);
+      showToast(added > 0 ? `🔄 Đã đồng bộ +${added} lượt quét mới từ máy khác!` : `✓ Đã đồng bộ Realtime (${appState.scans.length} dòng)!`, 'ok');
+    }
+    return true;
+  } catch (err) {
+    if (pushLocal) appState.pendingCloudPush = true;
+    setRealtimePillUi('offline', '🟠 Offline (Lưu cục bộ)');
+    if (!silent) showToast('⚠️ Sync Realtime tạm gián đoạn: ' + err.message, 'warn');
+    return false;
+  } finally {
+    appState.isSyncingRealtime = false;
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 Sync Máy Khác'; }
+    if (appState.pendingCloudPush && navigator.onLine !== false) {
+      setTimeout(() => {
+        if (!appState.isSyncingRealtime && appState.pendingCloudPush) syncStockcountRealtime(true, true);
+      }, 60);
+    }
+  }
+}
+
+// ---------------- Event Bindings & Init ----------------
+function bindEvents() {
+  const rtBtn = document.getElementById('btn-sync-realtime');
+  if (rtBtn) rtBtn.onclick = () => syncStockcountRealtime(true, false);
+  document.getElementById('btn-sync-ovn').onclick = () => syncOvnFromCloud(false);
+  document.getElementById('btn-import-ovn').onclick = () => document.getElementById('ovn-file-picker').click();
+  document.getElementById('ovn-file-picker').onchange = (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) handleOvnExcelFile(f);
+    e.target.value = '';
+  };
+
+  const wireCombo = (selId, inpId, onSave) => {
+    const sel = document.getElementById(selId);
+    const inp = document.getElementById(inpId);
+    if (!sel || !inp) return;
+    sel.onchange = (e) => {
+      const v = e.target.value;
+      if (v === '__OTHER__') {
+        inp.hidden = false;
+        inp.value = '';
+        inp.focus();
+      } else {
+        inp.hidden = true;
+        inp.value = v;
+        if (onSave) onSave(v);
+      }
+    };
+    inp.onchange = (e) => {
+      const v = cleanVal(e.target.value);
+      if (onSave) onSave(v);
+    };
+  };
+
+  wireCombo('location-select', 'location-input', (v) => {
+    if (!v) { appState.location = ''; localStorage.setItem('sc_location', ''); renderSetupChips(); }
+    else saveLocationPreference(v);
+  });
+  wireCombo('leader-select', 'leader-input', (v) => {
+    if (!v) { appState.leader = ''; localStorage.setItem('sc_leader', ''); renderSetupChips(); }
+    else saveLeaderPreference(v);
+  });
+  wireCombo('confirm-location-select', 'confirm-location', (v) => {
+    const locLbl = document.getElementById('res-check-loc-label');
+    if (locLbl) locLbl.textContent = cleanVal(v).toUpperCase() || 'KHU VỰC';
+  });
+  wireCombo('confirm-leader-select', 'confirm-leader', null);
+
+  const npSel = document.getElementById('note-preset-select');
+  if (npSel) {
+    npSel.onchange = (e) => {
+      const v = cleanVal(e.target.value);
+      const noteEl = document.getElementById('confirm-note');
+      if (v && noteEl) {
+        noteEl.value = v;
+        if (v.toUpperCase().includes('THIẾU') || v.toUpperCase().includes('LỖI')) {
+          setConfirmCheckStatus('KHÔNG ĐỦ');
+        }
+      }
+    };
+  }
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.scanMode === appState.scanMode);
+    btn.onclick = () => {
+      appState.scanMode = btn.dataset.scanMode;
+      localStorage.setItem('sc_mode', appState.scanMode);
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+    };
+  });
+
+  document.querySelectorAll('#view-mode-group .view-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.viewMode === appState.viewMode);
+    btn.onclick = () => {
+      appState.viewMode = btn.dataset.viewMode;
+      localStorage.setItem('sc_view_mode', appState.viewMode);
+      document.querySelectorAll('#view-mode-group .view-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderLogs();
+    };
+  });
+
+  document.querySelectorAll('#check-status-group .check-btn').forEach(btn => {
+    btn.onclick = () => {
+      setConfirmCheckStatus(btn.dataset.checkStatus);
+      if (btn.dataset.checkStatus === 'KHÔNG ĐỦ') {
+        const noteEl = document.getElementById('confirm-note');
+        if (noteEl && !noteEl.value) noteEl.focus();
+      }
+    };
+  });
+
+  document.getElementById('confirm-count-qty').oninput = (e) => {
+    if (!appState.currentOrder) return;
+    const val = parseOvnNumber(e.target.value);
+    const ord = Number(appState.currentOrder.qtyOrder) || 0;
+    if (val < ord) setConfirmCheckStatus('KHÔNG ĐỦ');
+  };
+
+  // Removed old confirm-location onchange (handled by wireCombo above)
+
+  // Carton manual edit & 1-Tap Full Cartons button (e.g. Full 11/11 thùng)
+  const onCartonInputsChange = () => {
+    const c = parseInt(document.getElementById('confirm-cartons-checked')?.value, 10) || 0;
+    const t = parseInt(document.getElementById('confirm-cartons-total')?.value, 10) || 0;
+    updateFullCartonControlsUi();
+    if (t > 0 && c >= t) setConfirmCheckStatus('ĐỦ');
+    else if (t > 0 && c > 0 && c < t) setConfirmCheckStatus('KHÔNG ĐỦ');
+  };
+  document.getElementById('confirm-cartons-checked').oninput = onCartonInputsChange;
+  document.getElementById('confirm-cartons-total').oninput = onCartonInputsChange;
+
+  document.getElementById('btn-full-cartons').onclick = () => {
+    const cEl = document.getElementById('confirm-cartons-checked');
+    const tEl = document.getElementById('confirm-cartons-total');
+    let t = parseInt(tEl?.value, 10) || 0;
+    if (t <= 0) t = parseInt(cEl?.value, 10) || 1;
+    if (tEl) tEl.value = String(t);
+    if (cEl) cEl.value = String(t);
+    setConfirmCheckStatus('ĐỦ');
+    updateFullCartonControlsUi(`✓ ĐÃ CHỌN KIỂM FULL ${t}/${t} THÙNG!`);
+    showToast(`✓ Đã chọn kiểm Full ${t}/${t} thùng — ĐỦ`, 'ok');
+  };
+
+  document.getElementById('btn-toggle-camera').onclick = toggleCamera;
+
+  const mInp = document.getElementById('manual-qr-input');
+  const triggerManualLookup = async () => {
+    const val = cleanVal(mInp.value);
+    if (!val) { mInp.focus(); return; }
+    const res = await processScannedText(val);
+    if (res !== false) mInp.value = '';
+  };
+  document.getElementById('btn-manual-lookup').onclick = triggerManualLookup;
+  mInp.onkeydown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      triggerManualLookup();
+    }
+  };
+  mInp.oninput = () => {
+    const v = cleanVal(mInp.value);
+    if (!v || v.length < 3 || v.includes('|')) {
+      renderManualMatchList([]);
+      return;
+    }
+    const matches = searchOrdersPartial(v, 8);
+    renderManualMatchList(matches, v);
+  };
+
+  document.getElementById('btn-clear-result').onclick = () => {
+    document.getElementById('scan-result-card').hidden = true;
+    const dupBan = document.getElementById('dup-alert-banner');
+    if (dupBan) { dupBan.hidden = true; dupBan.innerHTML = ''; }
+    appState.currentOrder = null;
+    appState.currentQrMeta = null;
+    appState.editingDupScanId = null;
+  };
+  document.getElementById('btn-match-order-qty').onclick = () => {
+    if (appState.currentOrder) {
+      document.getElementById('confirm-count-qty').value = String(appState.currentOrder.qtyOrder || 0);
+      setConfirmCheckStatus('ĐỦ');
+    }
+  };
+
+  const handleConfirmSave = async (reopenCam) => {
+    if (!appState.currentOrder) return;
+    const qty = parseOvnNumber(document.getElementById('confirm-count-qty').value);
+    const clSelVal = cleanVal(document.getElementById('confirm-location-select')?.value);
+    const ldSelVal = cleanVal(document.getElementById('confirm-leader-select')?.value);
+    const loc = clSelVal === '__OTHER__'
+      ? resolveCleanLocation(document.getElementById('confirm-location')?.value)
+      : (resolveCleanLocation(document.getElementById('confirm-location')?.value)
+        || resolveCleanLocation(clSelVal)
+        || resolveCleanLocation(appState.location));
+    const leader = ldSelVal === '__OTHER__'
+      ? resolveCleanLeader(document.getElementById('confirm-leader')?.value)
+      : (resolveCleanLeader(document.getElementById('confirm-leader')?.value)
+        || resolveCleanLeader(ldSelVal)
+        || resolveCleanLeader(appState.leader));
+
+    if (!loc) {
+      playBeep(false);
+      showToast('⚠️ Bắt buộc chọn hoặc nhập Vị trí kiểm đếm mới được lưu!', 'err');
+      const lcInp = document.getElementById('confirm-location');
+      const lcSel = document.getElementById('confirm-location-select');
+      if (lcInp && !lcInp.hidden) lcInp.focus();
+      else if (lcSel) lcSel.focus();
+      return;
+    }
+
+    if (!leader) {
+      playBeep(false);
+      showToast('⚠️ Bắt buộc chọn hoặc nhập tên Leader xác nhận mới được lưu!', 'err');
+      const ldInp = document.getElementById('confirm-leader');
+      const ldSel = document.getElementById('confirm-leader-select');
+      if (ldInp && !ldInp.hidden) ldInp.focus();
+      else if (ldSel) ldSel.focus();
+      return;
+    }
+
+    const editTarget = appState.editingDupScanId
+      ? appState.scans.find(x => x.id === appState.editingDupScanId)
+      : null;
+
+    const { fullAlready } = analyzeOrderDuplicates(appState.currentOrder.id, loc, appState.currentQrMeta || {});
+    if (fullAlready && !editTarget) {
+      playBeep(false);
+      showToast(`⛔ Đơn ${appState.currentOrder.id} đã kiểm đủ Full thùng (${fullAlready.cartonLabel || 'FULL'}) — bấm "Có, Chỉnh Sửa" để cập nhật!`, 'err');
+      return;
+    }
+
+    const note = cleanVal(document.getElementById('confirm-note').value);
+    const chk = appState.confirmCheckStatus || (qty < (Number(appState.currentOrder.qtyOrder) || 0) ? 'KHÔNG ĐỦ' : 'ĐỦ');
+
+    const cChecked = parseInt(document.getElementById('confirm-cartons-checked')?.value, 10) || 0;
+    const cTotal = parseInt(document.getElementById('confirm-cartons-total')?.value, 10) || 0;
+    const isFullCarton = (cTotal > 0 && cChecked >= cTotal);
+    const effectiveCartonLbl = (cChecked > 0 || cTotal > 0)
+      ? formatCartonLabel(cChecked, cTotal, isFullCarton)
+      : (editTarget ? (editTarget.cartonLabel || '') : (appState.currentQrMeta?.cartonLabel || ''));
+
+    saveLeaderPreference(leader);
+    saveLocationPreference(loc);
+
+    if (editTarget) {
+      const nowIso = new Date().toISOString();
+      const editTimeStr = nowFormatted();
+      const ordQty = Number(appState.currentOrder.qtyOrder) || Number(editTarget.qtyOrder) || 0;
+      editTarget.location = cleanVal(loc) || editTarget.location;
+      editTarget.leader = cleanVal(leader) || editTarget.leader;
+      editTarget.countQty = qty;
+      editTarget.qtyOrder = ordQty;
+      editTarget.diff = qty - ordQty;
+      editTarget.checkStatus = chk;
+      editTarget.note = note;
+      if (effectiveCartonLbl || cChecked > 0 || cTotal > 0) {
+        editTarget.cartonLabel = effectiveCartonLbl;
+        editTarget.cartonsChecked = cChecked;
+        editTarget.cartonsTotal = cTotal;
+        editTarget.isFullCarton = isFullCarton;
+      }
+      // Giữ nguyên scannedAt / scannedIso ban đầu, chỉ ghi thêm 1 dòng thời gian sửa mới nhất!
+      editTarget.editedAt = editTimeStr;
+      editTarget.editedIso = nowIso;
+      editTarget.updatedAt = nowIso;
+      appState.editingDupScanId = null;
+
+      await idbSet('stockcount_scans_v1', appState.scans);
+      renderLogs();
+      syncStockcountRealtime(true, true);
+      showToast(`✓ Đã cập nhật ${editTarget.rpro} [${chk}] (Giữ giờ gốc • Sửa: ${editTimeStr})`, 'ok');
+    } else {
+      const saveMeta = Object.assign({}, appState.currentQrMeta || {}, {
+        cartonLabel: effectiveCartonLbl,
+        cartonsChecked: cChecked,
+        cartonsTotal: cTotal,
+        isFullCarton
+      });
+      await recordStockcountScan(appState.currentOrder, qty, loc, leader, note, appState.lastScanRaw, saveMeta, chk);
+      showToast(`✓ Đã lưu ${appState.currentOrder.id} [${chk}]${effectiveCartonLbl ? ' • ' + effectiveCartonLbl : ''} @ ${loc}`, chk === 'ĐỦ' ? 'ok' : 'warn');
+    }
+
+    // Luôn đóng thẻ kết quả & thông báo hỏi trùng sau khi lưu (hoặc lưu sửa) để không bị treo trên màn hình
+    const resCard = document.getElementById('scan-result-card');
+    const dupBan = document.getElementById('dup-alert-banner');
+    if (resCard) resCard.hidden = true;
+    if (dupBan) { dupBan.hidden = true; dupBan.innerHTML = ''; }
+    appState.currentOrder = null;
+    appState.currentQrMeta = null;
+    appState.editingDupScanId = null;
+
+    if (reopenCam) {
+      if (!appState.isScanning) await toggleCamera();
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+  document.getElementById('btn-save-scan').onclick = () => handleConfirmSave(false);
+  document.getElementById('btn-save-next').onclick = () => handleConfirmSave(true);
+
+  document.getElementById('btn-export-excel').onclick = exportStockcountExcel;
+  document.getElementById('btn-import-stockcount').onclick = () => document.getElementById('stockcount-import-picker').click();
+  document.getElementById('stockcount-import-picker').onchange = (e) => {
+    if (e.target.files && e.target.files.length > 0) importStockcountExcelFiles(e.target.files);
+    e.target.value = '';
+  };
+
+  document.getElementById('log-search').oninput = renderLogs;
+  document.getElementById('log-type-filter').onchange = renderLogs;
+  document.getElementById('log-location-filter').onchange = renderLogs;
+  document.getElementById('log-check-filter').onchange = renderLogs;
+  document.getElementById('log-leader-filter').onchange = renderLogs;
+  document.getElementById('log-status-filter').onchange = renderLogs;
+  document.getElementById('btn-reset-log-filters').onclick = () => {
+    document.getElementById('log-search').value = '';
+    document.getElementById('log-type-filter').value = '';
+    document.getElementById('log-location-filter').value = '';
+    document.getElementById('log-check-filter').value = '';
+    document.getElementById('log-leader-filter').value = '';
+    document.getElementById('log-status-filter').value = '';
+    renderLogs();
+  };
+
+  // Top Tab Switching (Quét QR vs Đối Chiếu DIE CUT)
+  const switchTab = (tabName) => {
+    appState.activeTab = tabName;
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+    const pScan = document.getElementById('tab-panel-scan');
+    const pDc = document.getElementById('tab-panel-diecut');
+    if (pScan) pScan.hidden = (tabName !== 'scan');
+    if (pDc) pDc.hidden = (tabName !== 'diecut');
+    if (tabName === 'diecut') renderDieCutDashboard();
+  };
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.onclick = () => switchTab(btn.dataset.tab);
+  });
+
+  // Tab 2: DIE CUT filters & actions
+  const dcTypeSel = document.getElementById('dc-type-filter');
+  if (dcTypeSel) {
+    dcTypeSel.onchange = (e) => {
+      appState.dcTypeFilter = e.target.value;
+      appState.dcStageFilter = 'ALL';
+      renderDieCutDashboard();
+    };
+  }
+  const dcCardsEl = document.getElementById('dc-stage-cards');
+  if (dcCardsEl) {
+    dcCardsEl.onclick = (e) => {
+      const card = e.target.closest('[data-dc-stage]');
+      if (!card) return;
+      const st = card.dataset.dcStage;
+      appState.dcStageFilter = (appState.dcStageFilter === st) ? 'ALL' : st;
+      renderDieCutDashboard();
+    };
+  }
+  const dcStageSel = document.getElementById('dc-stage-filter');
+  if (dcStageSel) {
+    dcStageSel.onchange = (e) => {
+      appState.dcStageFilter = e.target.value;
+      renderDieCutDashboard();
+    };
+  }
+  const dcStateSel = document.getElementById('dc-state-filter');
+  if (dcStateSel) {
+    dcStateSel.onchange = (e) => {
+      appState.dcStateFilter = e.target.value;
+      renderDieCutDashboard();
+    };
+  }
+  const dcSearch = document.getElementById('dc-search-input');
+  if (dcSearch) dcSearch.oninput = renderDieCutDashboard;
+  const dcResetBtn = document.getElementById('btn-reset-dc-filters');
+  if (dcResetBtn) {
+    dcResetBtn.onclick = () => {
+      appState.dcStageFilter = 'ALL';
+      appState.dcStateFilter = 'all';
+      if (dcSearch) dcSearch.value = '';
+      renderDieCutDashboard();
+    };
+  }
+  const dcExportBtn = document.getElementById('btn-export-diecut-excel');
+  if (dcExportBtn) dcExportBtn.onclick = exportDieCutCompareExcel;
+
+  const dcTbody = document.getElementById('dc-compare-tbody');
+  if (dcTbody) {
+    dcTbody.onclick = (e) => {
+      const btn = e.target.closest('[data-dc-scan-rpro]');
+      if (!btn) return;
+      switchTab('scan');
+      processScannedText(btn.dataset.dcScanRpro);
+    };
+  }
+
+  // Table row Edit / Delete
+  const dlg = document.getElementById('edit-scan-dialog');
+  document.getElementById('stock-log-tbody').onclick = async (e) => {
+    const delBtn = e.target.closest('[data-del-id]');
+    if (delBtn) {
+      if (!confirm('Xác nhận xóa dòng kiểm đếm này?')) return;
+      const id = delBtn.dataset.delId;
+      if (id && !appState.deletedScanIds.includes(id)) appState.deletedScanIds.push(id);
+      appState.deletedScanIds = appState.deletedScanIds.slice(-600);
+      appState.scans = appState.scans.filter(x => x.id !== id);
+      await Promise.all([
+        idbSet('stockcount_scans_v1', appState.scans),
+        idbSet('stockcount_deleted_v1', appState.deletedScanIds)
+      ]);
+      renderLogs();
+      syncStockcountRealtime(true, true);
+      return;
+    }
+    const editBtn = e.target.closest('[data-edit-id]');
+    if (editBtn) {
+      const item = appState.scans.find(x => x.id === editBtn.dataset.editId);
+      if (!item) return;
+      appState.editingScanId = item.id;
+      document.getElementById('edit-rpro-title').textContent = item.rpro;
+      document.getElementById('edit-check-status').value = inferCheckStatus(item);
+      document.getElementById('edit-qty').value = item.countQty;
+      document.getElementById('edit-loc').value = item.location;
+      document.getElementById('edit-leader').value = item.leader;
+      const editCartonEl = document.getElementById('edit-carton');
+      if (editCartonEl) editCartonEl.value = item.cartonLabel || '';
+      document.getElementById('edit-note').value = item.note || '';
+      dlg.showModal();
+    }
+  };
+  document.getElementById('btn-close-edit').onclick = () => dlg.close();
+  document.getElementById('btn-cancel-edit').onclick = () => dlg.close();
+  document.getElementById('edit-scan-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const item = appState.scans.find(x => x.id === appState.editingScanId);
+    if (item) {
+      item.checkStatus = document.getElementById('edit-check-status').value;
+      item.countQty = parseOvnNumber(document.getElementById('edit-qty').value);
+      item.diff = item.countQty - item.qtyOrder;
+      item.location = cleanVal(document.getElementById('edit-loc').value) || '--';
+      item.leader = cleanVal(document.getElementById('edit-leader').value) || '--';
+      const editCartonEl = document.getElementById('edit-carton');
+      if (editCartonEl) {
+        item.cartonLabel = cleanVal(editCartonEl.value);
+        const parsedFrac = parseCartonFraction(item.cartonLabel);
+        item.cartonsChecked = parsedFrac.checked;
+        item.cartonsTotal = parsedFrac.total;
+        item.isFullCarton = /FULL/i.test(item.cartonLabel) || (parsedFrac.total > 0 && parsedFrac.checked >= parsedFrac.total && item.checkStatus === 'ĐỦ');
+      }
+      item.note = cleanVal(document.getElementById('edit-note').value);
+      item.editedAt = nowFormatted();
+      item.editedIso = new Date().toISOString();
+      item.updatedAt = item.editedIso;
+      await idbSet('stockcount_scans_v1', appState.scans);
+      renderLogs();
+      syncStockcountRealtime(true, true);
+      showToast('✓ Đã cập nhật dòng Stockcount!', 'ok');
+    }
+    dlg.close();
+  };
+
+  // Quản lý Dropdown Vị trí (Thêm / Sửa / Xóa nhanh & đồng bộ Cloud D1)
+  const locDlg = document.getElementById('manage-locations-dialog');
+  const locListEl = document.getElementById('loc-manager-list');
+  const newLocInp = document.getElementById('new-loc-name-input');
+
+  const renderLocationManagerList = () => {
+    if (!locListEl) return;
+    locListEl.innerHTML = appState.customLocations.map((loc, idx) => `
+      <div class="loc-mgr-row">
+        <input type="text" class="loc-mgr-inp mono" data-loc-idx="${idx}" value="${escHtml(loc)}" />
+        <button type="button" class="btn btn-emerald btn-xs" data-loc-save="${idx}" title="Lưu tên mới">💾</button>
+        <button type="button" class="btn btn-blue btn-xs" data-loc-pick="${idx}" title="Chọn dùng ngay">✓</button>
+        <button type="button" class="btn btn-danger btn-xs" data-loc-del="${idx}" title="Xóa khỏi dropdown">✕</button>
+      </div>
+    `).join('');
+  };
+
+  const openLocManager = () => {
+    if (!locDlg) return;
+    renderLocationManagerList();
+    locDlg.showModal();
+    if (newLocInp) { newLocInp.value = ''; newLocInp.focus(); }
+  };
+
+  const addNewLocationFromMgr = () => {
+    const raw = cleanVal(newLocInp?.value).replace(/\s+/g, ' ');
+    if (!raw || raw === '--' || raw === '__OTHER__') {
+      if (newLocInp) newLocInp.focus();
+      return;
+    }
+    const upper = raw.toUpperCase();
+    const exists = appState.customLocations.find(x => x.toUpperCase() === upper);
+    if (exists) {
+      saveLocationPreference(exists);
+      renderLocationManagerList();
+      if (newLocInp) newLocInp.value = '';
+      showToast(`✓ Vị trí "${exists}" đã có sẵn & đã chọn!`, 'info');
+      return;
+    }
+    saveLocationsList([...appState.customLocations, upper], upper, true);
+    renderLocationManagerList();
+    if (newLocInp) newLocInp.value = '';
+    showToast(`✓ Đã thêm "${upper}" vào dropdown & đồng bộ mọi máy!`, 'ok');
+  };
+
+  document.getElementById('btn-manage-locations')?.addEventListener('click', openLocManager);
+  document.getElementById('btn-manage-locations-card')?.addEventListener('click', openLocManager);
+  document.getElementById('btn-add-loc-item')?.addEventListener('click', addNewLocationFromMgr);
+  if (newLocInp) {
+    newLocInp.onkeydown = (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); addNewLocationFromMgr(); }
+    };
+  }
+  document.getElementById('btn-close-manage-locs')?.addEventListener('click', () => locDlg?.close());
+  document.getElementById('btn-done-manage-locs')?.addEventListener('click', () => locDlg?.close());
+  document.getElementById('btn-reset-default-locs')?.addEventListener('click', () => {
+    saveLocationsList([...DEFAULT_LOCATIONS], '', true);
+    renderLocationManagerList();
+    showToast('✓ Đã khôi phục danh sách Vị trí mặc định!', 'ok');
+  });
+  if (locListEl) {
+    locListEl.onclick = (e) => {
+      const saveBtn = e.target.closest('[data-loc-save]');
+      if (saveBtn) {
+        const idx = Number(saveBtn.dataset.locSave);
+        const inp = locListEl.querySelector(`input[data-loc-idx="${idx}"]`);
+        const newVal = cleanVal(inp?.value).replace(/\s+/g, ' ').toUpperCase();
+        if (!newVal || newVal === '--') return;
+        const oldVal = appState.customLocations[idx];
+        const next = [...appState.customLocations];
+        next[idx] = newVal;
+        const shouldPick = (appState.location.toUpperCase() === String(oldVal || '').toUpperCase());
+        saveLocationsList(next, shouldPick ? newVal : '', true);
+        renderLocationManagerList();
+        showToast(`✓ Đã đổi "${oldVal}" → "${newVal}" & đồng bộ dropdown!`, 'ok');
+        return;
+      }
+      const pickBtn = e.target.closest('[data-loc-pick]');
+      if (pickBtn) {
+        const idx = Number(pickBtn.dataset.locPick);
+        const val = appState.customLocations[idx];
+        if (val) {
+          appState.location = val;
+          localStorage.setItem('sc_location', val);
+          refreshAllLocationDropdowns();
+          const clSel = document.getElementById('confirm-location-select');
+          const clInp = document.getElementById('confirm-location');
+          if (clSel && clInp) populateComboSelect(clSel, clInp, appState.customLocations, val, '-- Chọn Khu Vực (Bắt buộc) * --', '+ Nhập khu vực khác...');
+          locDlg?.close();
+          showToast(`✓ Đã chọn vị trí: ${val}`, 'ok');
+        }
+        return;
+      }
+      const delBtn = e.target.closest('[data-loc-del]');
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.locDel);
+        if (appState.customLocations.length <= 1) {
+          showToast('⚠️ Cần giữ ít nhất 1 vị trí trong dropdown!', 'warn');
+          return;
+        }
+        const removed = appState.customLocations[idx];
+        const next = appState.customLocations.filter((_, i) => i !== idx);
+        if (appState.location.toUpperCase() === String(removed || '').toUpperCase()) {
+          appState.location = '';
+          localStorage.setItem('sc_location', '');
+        }
+        saveLocationsList(next, '', true);
+        renderLocationManagerList();
+        showToast(`✓ Đã xóa "${removed}" khỏi dropdown!`, 'info');
+      }
+    };
+  }
+}
+
+// ---------------- Persistent Login Password Gate (1 lần dính luôn trừ khi Đăng xuất) ----------------
+const PASS_HASH_EXPECTED = '8ec9d773:ea8c373d';
+
+function hashPass(raw) {
+  const s = cleanVal(raw).toUpperCase();
+  let h1 = 2166136261 >>> 0;
+  let h2 = 3735928559 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    const b = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ b, 16777619) >>> 0;
+    h2 = Math.imul(h2 ^ (b * 31), 2246822519) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + ':' + h2.toString(16).padStart(8, '0');
+}
+
+function applyAuthUi(unlocked) {
+  appState.isAuthenticated = !!unlocked;
+  const gate = document.getElementById('login-overlay');
+  const hdr = document.getElementById('app-header');
+  const main = document.getElementById('app-main');
+  if (gate) gate.hidden = !!unlocked;
+  if (hdr) hdr.hidden = !unlocked;
+  if (main) main.hidden = !unlocked;
+}
+
+async function bootAuthenticatedApp() {
+  if (appState.appBooted) return;
+  appState.appBooted = true;
+
+  // Restore saved Stockcount logs + deleted tombstones + OVN cache from IndexedDB (<100ms!)
+  const [savedScans, savedDeleted, cachedOvn] = await Promise.all([
+    idbGet('stockcount_scans_v1'),
+    idbGet('stockcount_deleted_v1'),
+    idbGet('ovn_cache_v1')
+  ]);
+  if (Array.isArray(savedDeleted)) appState.deletedScanIds = savedDeleted;
+  if (Array.isArray(savedScans)) appState.scans = savedScans;
+
+  if (cachedOvn && Array.isArray(cachedOvn.rows) && cachedOvn.rows.length > 0) {
+    const { map, list, count } = buildOvnIndex(cachedOvn.headers || [], cachedOvn.rows);
+    appState.ordersMap = map;
+    appState.ordersList = list;
+    appState.ordersCount = count;
+    appState.ovnStamp = cachedOvn.stamp || '';
+    appState.ovnRowUpdatedAt = cachedOvn.rowUpdatedAt || '';
+    appState.ovnSourceLabel = cachedOvn.sourceLabel || 'Cache trên máy';
+    if (refreshScansFromOvn({ bumpUpdatedAt: true }) > 0) {
+      idbSet('stockcount_scans_v1', appState.scans);
+    }
+    updateOvnStatusUi();
+  }
+  renderLogs();
+
+  // Silently check Cloudflare D1 Read-Only for OVN Pro Schedule (when EuroPlan synced) & Realtime Stockcount logs
+  syncOvnFromCloud(true);
+  syncStockcountRealtime(false, true);
+
+  // Auto-sync Stockcount across phones every 15s (60-byte lightweight check) & check OVN updates every 60s when unlocked & visible
+  setInterval(() => {
+    if (appState.isAuthenticated && document.visibilityState === 'visible') {
+      syncStockcountRealtime(false, true);
+      if (Date.now() - appState.lastOvnBgCheckMs >= 60000) {
+        syncOvnFromCloud(true);
+      }
+    }
+  }, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (appState.isAuthenticated && document.visibilityState === 'visible') {
+      syncStockcountRealtime(false, true);
+      if (Date.now() - appState.lastOvnBgCheckMs >= 60000) syncOvnFromCloud(true);
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (appState.isAuthenticated) syncStockcountRealtime(false, true);
+  });
+  window.addEventListener('online', () => {
+    if (appState.isAuthenticated) syncStockcountRealtime(true, true);
+  });
+}
+
+async function logoutSession() {
+  if (appState.isScanning) await toggleCamera();
+  localStorage.removeItem('sc_auth_unlocked_v1');
+  await idbSet('auth_session_v1', null);
+  applyAuthUi(false);
+  const pwInp = document.getElementById('login-password-input');
+  const errEl = document.getElementById('login-error-msg');
+  if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+  if (pwInp) { pwInp.value = ''; pwInp.focus(); }
+  showToast('🔒 Đã đăng xuất & khóa màn hình quét!', 'info');
+}
+
+function bindAuthEvents() {
+  const form = document.getElementById('login-form');
+  const pwInp = document.getElementById('login-password-input');
+  const errEl = document.getElementById('login-error-msg');
+  const toggleBtn = document.getElementById('btn-toggle-pw');
+  const logoutBtn = document.getElementById('btn-logout');
+
+  if (toggleBtn && pwInp) {
+    toggleBtn.onclick = () => {
+      pwInp.type = (pwInp.type === 'password') ? 'text' : 'password';
+    };
+  }
+  if (form && pwInp) {
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if (hashPass(pwInp.value) === PASS_HASH_EXPECTED) {
+        if (errEl) errEl.hidden = true;
+        localStorage.setItem('sc_auth_unlocked_v1', '1');
+        await idbSet('auth_session_v1', { unlocked: true, unlockedAt: new Date().toISOString() });
+        applyAuthUi(true);
+        await bootAuthenticatedApp();
+        showToast('✓ Đăng nhập thành công — thiết bị đã ghi nhớ!', 'ok');
+      } else {
+        playBeep(false);
+        if (errEl) {
+          errEl.textContent = '❌ Mật khẩu chưa đúng! Vui lòng thử lại.';
+          errEl.hidden = false;
+        }
+        pwInp.select();
+      }
+    };
+  }
+  if (logoutBtn) {
+    logoutBtn.onclick = async () => {
+      if (!confirm('Bạn muốn đăng xuất và khóa màn hình quét?')) return;
+      await logoutSession();
+    };
+  }
+}
+
+async function init() {
+  renderSetupChips();
+  bindEvents();
+  bindAuthEvents();
+
+  let hasSession = (localStorage.getItem('sc_auth_unlocked_v1') === '1');
+  if (!hasSession) {
+    const idbAuth = await idbGet('auth_session_v1');
+    if (idbAuth && idbAuth.unlocked) {
+      hasSession = true;
+      localStorage.setItem('sc_auth_unlocked_v1', '1');
+    }
+  }
+
+  if (hasSession) {
+    applyAuthUi(true);
+    await bootAuthenticatedApp();
+  } else {
+    applyAuthUi(false);
+    const pwInp = document.getElementById('login-password-input');
+    if (pwInp) pwInp.focus();
+  }
+}
+
+// Expose safe debug/test hook for verification without polluting globals unnecessarily
+window.STOCKCOUNT_APP = {
+  appState,
+  processScannedText,
+  lookupOrderFromQr,
+  handleOvnExcelFile,
+  syncOvnFromCloud,
+  syncStockcountRealtime,
+  exportStockcountExcel,
+  exportDieCutCompareExcel,
+  computeDieCutComparison,
+  importStockcountExcelFiles,
+  buildOvnIndex,
+  refreshScansFromOvn,
+  logoutSession
+};
+
+init();
+
+})();
+</script>
+</body>
+
+</html>
